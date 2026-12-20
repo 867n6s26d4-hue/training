@@ -293,7 +293,7 @@ describe('passlängd', () => {
   });
 });
 
-import { weekStart, weekStreak, weekDays } from '../src/logic/stats';
+import { weekStart, weekStreak, weekDays, sessionMinutes, sessionVolume, weeklyCounts, isoWeek, monthCount } from '../src/logic/stats';
 import { describeItem } from '../src/logic/preview';
 import type { PlanItem } from '../src/types';
 
@@ -570,5 +570,36 @@ describe('extrapass: dagligt bålpass', () => {
     const plan = buildFlowPlan(spec.steps);
     expect(plan.totalMs).toBe(5000 + 540 * 1000);
     expect(plan.segments.filter((x) => x.kind === 'rest')).toHaveLength(10);
+  });
+});
+
+describe('startsidans statistik', () => {
+  const mon = new Date(2026, 11, 14, 10).getTime(); // måndag v.51
+  const day = 86400000;
+  it('sessionMinutes kapar glömda pass och ignorerar pass utan slut', () => {
+    expect(sessionMinutes({ startedAt: 0, endedAt: 45 * 60000 })).toBe(45);
+    expect(sessionMinutes({ startedAt: 0, endedAt: 10 * 3600000 })).toBe(180);
+    expect(sessionMinutes({ startedAt: 0 })).toBe(0);
+  });
+  it('sessionVolume summerar bara avklarade set med vikt', () => {
+    const v = sessionVolume({
+      strength: [
+        { sets: [{ weight: 100, reps: 5, done: true }, { weight: 100, reps: 5, done: false }, { weight: null, reps: 10, done: true }] },
+        { sets: [{ weight: 20, reps: 10, done: true }] },
+      ],
+    });
+    expect(v).toBe(700);
+  });
+  it('weeklyCounts ger åtta veckor, äldst först, sista är innevarande', () => {
+    const w = weeklyCounts([{ startedAt: mon }, { startedAt: mon + day }, { startedAt: mon - 7 * day }], mon + 2 * day, 8);
+    expect(w).toHaveLength(8);
+    expect(w[7].count).toBe(2);
+    expect(w[6].count).toBe(1);
+    expect(w[0].count).toBe(0);
+  });
+  it('isoWeek och monthCount', () => {
+    expect(isoWeek(mon)).toBe(51);
+    expect(isoWeek(new Date(2026, 0, 1).getTime())).toBe(1);
+    expect(monthCount([{ startedAt: mon }, { startedAt: mon - 20 * day }], mon)).toBe(1);
   });
 });

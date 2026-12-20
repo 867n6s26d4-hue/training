@@ -19,6 +19,7 @@ import { stopSilent, unlockAudio } from './audio';
 import { allowScreenOff, keepScreenOn } from './wakelock';
 import { engine } from './timer';
 import { Home } from './ui/Home';
+import { Pick } from './ui/Pick';
 import { History } from './ui/History';
 import { Settings } from './ui/Settings';
 import { Summary } from './ui/Summary';
@@ -54,6 +55,7 @@ type View = 'tabs' | 'workout' | 'summary';
 export function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [view, setView] = useState<View>('tabs');
+  const [picking, setPicking] = useState(false);
   const [working, setWorking] = useState<Session | null>(null);
   const [summary, setSummary] = useState<Session | null>(null);
   const [error, setError] = useState('');
@@ -76,6 +78,7 @@ export function App() {
   const enter = (s: Session) => {
     ref.current = s;
     setWorking(s);
+    setPicking(false);
     setView('workout');
   };
 
@@ -145,6 +148,7 @@ export function App() {
     setWorking(null);
     setView('tabs');
     setTab('home');
+    setPicking(false);
     resetCrash();
   };
 
@@ -195,14 +199,15 @@ export function App() {
 
   return (
     <>
-      {tab === 'home' && (
+      {tab === 'home' && picking && !active && <Pick done={done} next={next} settings={cfg} onStart={onStart} onBack={() => setPicking(false)} />}
+      {tab === 'home' && !(picking && !active) && (
         <Home
           active={active}
           done={done}
           next={next}
           deloadSuggested={!!suggested}
           settings={cfg}
-          onStart={onStart}
+          onTrain={() => setPicking(true)}
           onResume={onResume}
           onDiscardActive={() => {
             if (active?.id !== undefined) void discardSession(active.id);
@@ -224,7 +229,10 @@ export function App() {
           <button
             key={id}
             class={tab === id ? 'on' : ''}
-            onClick={() => setTab(id)}
+            onClick={() => {
+              setTab(id);
+              if (id === 'home') setPicking(false);
+            }}
             aria-current={tab === id ? 'page' : undefined}
             aria-label={label}
             title={label}
