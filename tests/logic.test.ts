@@ -456,7 +456,8 @@ describe('extrapass: rörlighet', () => {
       { name: 'B', cue: 'y', sec: 45, perSide: true },
     ]);
     expect(flat.map((x) => x.title)).toEqual(['A', 'B · vänster', 'B · höger']);
-    expect(flowSeconds([{ name: 'B', cue: 'y', sec: 45, perSide: true }])).toBe(90);
+    expect(flowSeconds([{ name: 'B', cue: 'y', sec: 45, perSide: true }])).toBe(95);
+    expect(flowSeconds([{ name: 'B', cue: 'y', sec: 45, perSide: true }], 0)).toBe(90);
   });
   it('flödesplanen har ett segment per steg, mjuk signal vid varje byte och slutsignal', () => {
     const p = buildFlowPlan(
@@ -467,16 +468,31 @@ describe('extrapass: rörlighet', () => {
       5,
     );
     expect(p.kind).toBe('flow');
-    expect(p.totalMs).toBe(5000 + (30 + 90) * 1000);
+    expect(p.totalMs).toBe(5000 + (30 + 90) * 1000 + 2 * 5000);
     const flow = p.segments.filter((x) => x.kind === 'flow');
     expect(flow.map((x) => x.label)).toEqual(['Steg 1 av 3', 'Steg 2 av 3', 'Steg 3 av 3']);
     expect(flow[0].next).toBe('B · vänster');
     expect(flow[2].next).toBe('Klart');
-    expect(p.events.filter((e) => e.sound === 'step').map((e) => e.at)).toEqual([5000, 35000, 80000]);
+    // Steg: 5–35 s, paus 35–40, steg 40–85, paus 85–90, steg 90–135
+    expect(p.events.filter((e) => e.sound === 'step').map((e) => e.at)).toEqual([5000, 40000, 90000]);
+    expect(p.events.filter((e) => e.sound === 'rest').map((e) => e.at)).toEqual([35000, 85000]);
+    const pauses = p.segments.filter((x) => x.kind === 'rest');
+    expect(pauses.map((x) => [x.start, x.end, x.label, x.title])).toEqual([
+      [35000, 40000, 'Byt ställning', 'B · vänster'],
+      [85000, 90000, 'Byt ställning', 'B · höger'],
+    ]);
+    expect(p.segments.filter((x) => x.kind === 'flow').map((x) => [x.start, x.end])).toEqual([
+      [5000, 35000],
+      [40000, 85000],
+      [90000, 135000],
+    ]);
     // Kort pip 5 s före varje stegbyte (och före slutet)
-    expect(p.events.filter((e) => e.sound === 'tick' && e.at > 5000).map((e) => e.at)).toEqual([30000, 75000, 120000]);
+    expect(p.events.filter((e) => e.sound === 'tick' && e.at > 5000).map((e) => e.at)).toEqual([30000, 80000, 130000]);
     expect(p.events.at(-1)).toEqual({ at: p.totalMs, sound: 'final' });
-    expect(stateAt(p, 40000).segment.title).toBe('B · vänster');
+    expect(stateAt(p, 38000).segment.title).toBe('B · vänster');
+    expect(stateAt(p, 38000).segment.kind).toBe('rest');
+    expect(stateAt(p, 45000).segment.kind).toBe('flow');
+    expect(buildFlowPlan([{ name: 'A', cue: 'x', sec: 30 }, { name: 'B', cue: 'y', sec: 30 }], 5, 0).totalMs).toBe(65000);
   });
 });
 

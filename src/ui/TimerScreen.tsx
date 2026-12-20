@@ -128,7 +128,7 @@ export function TimerScreen({ title, spec, leadInSec, onClose }: Props) {
         <div class="timer-clock tnum">
           {seg.kind === 'fortime' ? fmtElapsed(engine.elapsed() - seg.start) : fmtClock(st.segRemainingMs)}
         </div>
-        <div class="timer-title">{seg.kind === 'rest' ? 'Vila' : seg.title}</div>
+        <div class="timer-title">{seg.kind === 'rest' && !seg.label ? 'Vila' : seg.title}</div>
         {seg.pose && <PoseFigure pose={seg.pose} mirror={seg.mirror} />}
         {seg.detail && <div class="muted timer-detail">{seg.detail}</div>}
         {seg.lines && (

@@ -231,12 +231,19 @@ export function expandFlow(steps: FlowStep[]): { title: string; cue: string; sec
   );
 }
 
-export function flowSeconds(steps: FlowStep[]): number {
-  return expandFlow(steps).reduce((n, x) => n + x.sec, 0);
+/** Tid för att byta ställning mellan två flödessteg */
+export const FLOW_TRANSITION_SEC = 5;
+
+export function flowSeconds(steps: FlowStep[], transitionSec = FLOW_TRANSITION_SEC): number {
+  const flat = expandFlow(steps);
+  return flat.reduce((n, x) => n + x.sec, 0) + Math.max(0, flat.length - 1) * transitionSec;
 }
 
-/** Rörlighetsflöde: steg av olika längd efter varandra. Tydlig tvåtonssignal ('step') vid varje stegbyte, tydlig i slutet. */
-export function buildFlowPlan(steps: FlowStep[], leadInSec = 5): Plan {
+/**
+ * Rörlighetsflöde: steg av olika längd, med några sekunders paus ("Byt ställning") emellan.
+ * Ljud: kort pip 5 s före stegets slut, mjuk ton när pausen börjar, tvåtonssignal ('step') när nästa steg startar.
+ */
+export function buildFlowPlan(steps: FlowStep[], leadInSec = 5, transitionSec = FLOW_TRANSITION_SEC): Plan {
   const L = leadInSec * 1000;
   const flat = expandFlow(steps);
   const segments: Segment[] = [];
@@ -247,6 +254,21 @@ export function buildFlowPlan(steps: FlowStep[], leadInSec = 5): Plan {
   }
   let t = L;
   flat.forEach((x, i) => {
+    // Kort paus innan varje steg utom det första, så man hinner byta ställning
+    if (i > 0 && transitionSec > 0) {
+      segments.push({
+        start: t,
+        end: t + transitionSec * 1000,
+        kind: 'rest',
+        label: 'Byt ställning',
+        title: x.title,
+        detail: x.cue,
+        pose: x.pose,
+        mirror: x.mirror,
+      });
+      events.push({ at: t, sound: 'rest' });
+      t += transitionSec * 1000;
+    }
     segments.push({
       start: t,
       end: t + x.sec * 1000,
