@@ -117,6 +117,15 @@ export function Home({ active, done, next, deloadSuggested, settings, onStart, o
 
   return (
     <div class="screen home">
+      <div class="h-bg" aria-hidden="true">
+        <svg class="h-bg-rings" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="96" stroke="rgba(198,241,53,0.16)" stroke-width="1.5" />
+          <circle cx="100" cy="100" r="78" stroke="rgba(198,241,53,0.12)" stroke-width="1" />
+          <circle cx="100" cy="100" r="60" stroke="rgba(198,241,53,0.10)" stroke-width="1" />
+          <circle cx="100" cy="100" r="42" stroke="rgba(198,241,53,0.08)" stroke-width="1" />
+          <circle cx="100" cy="100" r="24" stroke="rgba(198,241,53,0.07)" stroke-width="1" />
+        </svg>
+      </div>
       <header class="h-top">
         <div>
           <div class="h-date">{cap(dateFmt.format(now))}</div>
