@@ -120,7 +120,16 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
   };
 
   if (hiitOpen && hiit) {
-    return <TimerScreen title={hiitTitle} spec={hiit} leadInSec={settings.leadInSec} onClose={closeHiit} />;
+    return <TimerScreen
+        title={hiitTitle}
+        spec={hiit}
+        leadInSec={settings.leadInSec}
+        onClose={closeHiit}
+        onHome={() => {
+          closeHiit(null);
+          onBack();
+        }}
+      />;
   }
 
   const restState = engine.plan?.kind === 'rest' ? engine : null;

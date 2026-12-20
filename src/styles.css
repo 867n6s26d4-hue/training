@@ -74,6 +74,7 @@ p { margin: 0; }
 .btn.day b { font-size: 24px; }
 .btn:focus-visible, .check:focus-visible, .step:focus-visible, .tabbar button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
 .gap { gap: 10px; }
 .grow { flex: 1; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }

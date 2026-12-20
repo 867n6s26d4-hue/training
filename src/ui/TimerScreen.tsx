@@ -12,13 +12,16 @@ interface Props {
   spec: HiitSpec;
   leadInSec: number;
   onClose: (result: HiitLog | null) => void;
+  /** Stoppar timern och går till startsidan. Passet ligger kvar som pågående. */
+  onHome: () => void;
 }
 
-export function TimerScreen({ title, spec, leadInSec, onClose }: Props) {
+export function TimerScreen({ title, spec, leadInSec, onClose, onHome }: Props) {
   const plan = useMemo(() => buildHiitPlan(spec, leadInSec), [spec, leadInSec]);
   const [rounds, setRounds] = useState(0);
   const [finished, setFinished] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
+  const [confirmHome, setConfirmHome] = useState(false);
   const [note, setNote] = useState('');
   /** På tid: användarens sluttid i ms, eller tidsgränsen om den nåddes */
   const [finalMs, setFinalMs] = useState<number | null>(null);
@@ -118,6 +121,9 @@ export function TimerScreen({ title, spec, leadInSec, onClose }: Props) {
   return (
     <div class="timer-screen" data-kind={seg.kind}>
       <div class="timer-top">
+        <button class="btn ghost small" onClick={() => setConfirmHome(true)}>
+          ‹ Hem
+        </button>
         <span class="chip">{title}</span>
         <span class="muted tnum">Totalt kvar {fmtClock(st.totalRemainingMs)}</span>
       </div>
@@ -159,7 +165,19 @@ export function TimerScreen({ title, spec, leadInSec, onClose }: Props) {
         <div class="progress-fill" style={{ width: `${st.progress * 100}%` }} />
       </div>
       <div class="timer-bottom">
-        {confirmStop ? (
+        {confirmHome ? (
+          <div class="col gap">
+            <div class="muted small-text">Timern stoppas. Passet ligger kvar som pågående på startsidan.</div>
+            <div class="row gap">
+              <button class="btn danger grow" onClick={onHome}>
+                Stoppa och gå till Hem
+              </button>
+              <button class="btn grow" onClick={() => setConfirmHome(false)}>
+                Fortsätt
+              </button>
+            </div>
+          </div>
+        ) : confirmStop ? (
           <div class="row gap">
             <button class="btn danger grow" onClick={() => onClose(null)}>
               Avsluta timern
