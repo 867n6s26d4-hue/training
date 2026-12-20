@@ -8,6 +8,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'favicon.png'],
+      // Typsnittet ska finnas offline, annars byter hemskärmen utseende utan nät
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
       manifest: {
         name: 'Garagepasset',
         short_name: 'Garagepasset',

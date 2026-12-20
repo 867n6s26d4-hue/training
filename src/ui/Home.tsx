@@ -20,7 +20,76 @@ interface Props {
 }
 
 const WEEKDAYS = ['M', 'T', 'O', 'T', 'F', 'L', 'S'];
+/** Antal pass i A → B → C-rotationen per vecka. Extrapassen räknas inte mot målet. */
+const WEEK_GOAL = 3;
 const dateFmt = new Intl.DateTimeFormat('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Ikoner till extrapassen, ritade för 24 × 24 */
+function ExtraIcon({ id }: { id: DayId }) {
+  const common = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': true } as const;
+  if (id === 'M')
+    return (
+      <svg {...common}>
+        <path d="M3 9c3-4 6-4 9 0s6 4 9 0M3 15c3-4 6-4 9 0s6 4 9 0" />
+      </svg>
+    );
+  if (id === 'L')
+    return (
+      <svg {...common}>
+        <path d="M2.5 12h19M5.5 7v10M8.5 9v6M15.5 9v6M18.5 7v10" />
+      </svg>
+    );
+  if (id === 'K')
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8" stroke-dasharray="11 6" />
+        <circle cx="12" cy="12" r="2.5" />
+      </svg>
+    );
+  return (
+    <svg {...common}>
+      <path d="M4 10c0-3 3-5 8-5s8 2 8 5M12 5v14M7 19h10" />
+    </svg>
+  );
+}
+
+function Flame() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2c1 3.5-1.500 5-3 7.200C7.600 11.300 7 12.700 7 14.500 7 17.500 9.200 20 12 20s5-2.500 5-5.500c0-1.800-.800-3.200-1.800-4.500-.300 1.400-1 2.200-2 2.500.600-3.800-.300-7.700-1.200-10.500z" />
+    </svg>
+  );
+}
+
+/** Tre segment, ett per pass i veckomålet. Fyllda segment ritas upp en gång när sidan visas. */
+function GoalRing({ count }: { count: number }) {
+  const R = 36;
+  const C = 44;
+  const gap = 16;
+  const arc = (i: number) => {
+    const a0 = ((-90 + i * (360 / WEEK_GOAL) + gap / 2) * Math.PI) / 180;
+    const a1 = ((-90 + (i + 1) * (360 / WEEK_GOAL) - gap / 2) * Math.PI) / 180;
+    const p = (a: number) => `${(C + R * Math.cos(a)).toFixed(2)} ${(C + R * Math.sin(a)).toFixed(2)}`;
+    return `M ${p(a0)} A ${R} ${R} 0 0 1 ${p(a1)}`;
+  };
+  return (
+    <div class="h-ring" role="img" aria-label={`${count} av ${WEEK_GOAL} pass den här veckan`}>
+      <svg viewBox="0 0 88 88" width="88" height="88">
+        {Array.from({ length: WEEK_GOAL }, (_, i) => (
+          <path key={'t' + i} d={arc(i)} class="h-ring-track" pathLength={1} />
+        ))}
+        {Array.from({ length: Math.min(count, WEEK_GOAL) }, (_, i) => (
+          <path key={'f' + i} d={arc(i)} class="h-ring-fill" pathLength={1} style={{ animationDelay: `${120 + i * 140}ms` }} />
+        ))}
+      </svg>
+      <div class="h-ring-mid">
+        <b class="tnum">{count}</b>
+        <span>av {WEEK_GOAL}</span>
+      </div>
+    </div>
+  );
+}
 
 export function Home({ active, done, next, deloadSuggested, settings, onStart, onResume, onDiscardActive, onSetDeload }: Props) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -33,61 +102,96 @@ export function Home({ active, done, next, deloadSuggested, settings, onStart, o
   const days = weekDays(done, now);
   const trainedToday = days.some((d) => d.today && d.dayId);
   const rows = preview?.items.map((it, i) => describeItem(it, preview.strength[i], last?.[it.exerciseId]));
+  const weekMain = days.flatMap((d) => d.dayIds).filter((id) => id === 'A' || id === 'B' || id === 'C').length;
+  const deload = active ? active.deload : settings.deloadRemaining > 0;
+
+  // Tredje nyckeltalet: övningar i styrkedelen, annars antal steg i ett flöde
+  const hiit = preview?.hiitSpec;
+  let moments = preview?.items.length ?? 0;
+  let momentLabel = 'övningar';
+  if (moments === 0 && hiit?.kind === 'flow') {
+    moments = hiit.items.length;
+    momentLabel = 'steg';
+  }
+  const kick = active ? 'Pågående pass' : trainedToday ? 'Nästa pass' : 'Dagens pass';
 
   return (
     <div class="screen home">
-      <header class="home-top">
+      <header class="h-top">
         <div>
-          <div class="date">{dateFmt.format(now)}</div>
-          <div class="brand">Garagepasset</div>
+          <div class="h-date">{cap(dateFmt.format(now))}</div>
+          <div class="h-brand">Garagepasset</div>
         </div>
-        {streak > 0 && <span class="chip lime">{streak === 1 ? '1 vecka i rad' : `${streak} veckor i rad`}</span>}
+        {streak > 0 && (
+          <span class="h-streak">
+            <Flame />
+            {streak === 1 ? '1 vecka i rad' : `${streak} veckor i rad`}
+          </span>
+        )}
       </header>
 
-      <section class="hero2">
-        <svg class="hero-letter" viewBox="0 0 120 130" aria-hidden="true">
+      <section class="h-hero">
+        <svg class="h-plate" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="97" class="pr pr1" />
+          <circle cx="100" cy="100" r="80" class="pr pr2" />
+          <circle cx="100" cy="100" r="63" class="pr pr3" />
+          <circle cx="100" cy="100" r="46" class="pr pr4" />
           <defs>
-            <mask id="letter-ring" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="130">
-              <text x="60" y="108" text-anchor="middle" font-size="120" font-weight="900" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round">
+            <mask id="plate-letter" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+              <text x="100" y="138" text-anchor="middle" class="h-plate-glyph" fill="#fff" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">
                 {day.id}
               </text>
-              <text x="60" y="108" text-anchor="middle" font-size="120" font-weight="900" fill="#000">
+              <text x="100" y="138" text-anchor="middle" class="h-plate-glyph" fill="#000">
                 {day.id}
               </text>
             </mask>
           </defs>
-          <rect width="120" height="130" fill="currentColor" mask="url(#letter-ring)" />
+          <rect width="200" height="200" class="h-plate-letter" mask="url(#plate-letter)" />
         </svg>
-        <div class="kick">{active ? 'Pågående pass' : trainedToday ? 'Nästa pass' : 'Dagens pass'}</div>
-        <h1 class="hero-name">{day.title}</h1>
-        <div class="chips">
-          <span class="chip">ca {estimateMinutes(day, preview?.hiitSpec)} min</span>
-          {!day.extra && <span class="chip">Block {(active ? active.block : settings.blockIndex) + 1}</span>}
-          {(active ? active.deload : settings.deloadRemaining > 0) && <span class="chip warn">Deload</span>}
-        </div>
-        {!active && rows && preview && (
-          <div class="lifts">
-            {rows.map((r, i) => (
-              <div class="lift" key={i}>
-                <b>{r.name}</b>
-                <span class="tnum">
-                  {r.target}
-                  {r.weight && <span class={r.up ? 'up' : 'wt'}> {r.weight}</span>}
-                </span>
-              </div>
-            ))}
-            {preview.hiitSpec && (
-              <div class="lift">
-                <b>{preview.hiitSpec.name ?? 'HIIT'}</b>
-                <span class="tnum">{hiitTitleFor(preview.hiitSpec)}</span>
-              </div>
-            )}
+
+        <div class="h-head">
+          <div class={'h-kick' + (active ? ' live' : '')}>
+            {active && <i aria-hidden="true" />}
+            {kick}
+            {deload && <span class="h-deload">Deload</span>}
           </div>
+          <h1 class="h-name">{day.title}</h1>
+        </div>
+
+        <dl class="h-stats">
+          <div>
+            <dt>min</dt>
+            <dd class="tnum">{estimateMinutes(day, preview?.hiitSpec)}</dd>
+          </div>
+          {!day.extra && (
+            <div>
+              <dt>block</dt>
+              <dd class="tnum">{(active ? active.block : settings.blockIndex) + 1}</dd>
+            </div>
+          )}
+          {moments > 0 && (
+            <div>
+              <dt>{momentLabel}</dt>
+              <dd class="tnum">{moments}</dd>
+            </div>
+          )}
+        </dl>
+
+        {!active && rows && preview && (
+          <p class="h-lifts">
+            {[...rows.map((r) => r.name), ...(preview.hiitSpec ? [preview.hiitSpec.name ?? hiitTitleFor(preview.hiitSpec)] : [])].join('  ·  ')}
+          </p>
         )}
-        <button class="btn primary xl" onClick={() => (active ? onResume() : onStart(heroDay))}>
-          {active ? 'Fortsätt passet' : `Starta pass ${day.id}`}
-          <span aria-hidden="true">›</span>
+
+        <button class="h-cta" onClick={() => (active ? onResume() : onStart(heroDay))}>
+          <span>{active ? 'Fortsätt passet' : `Starta pass ${day.id}`}</span>
+          <span class="h-cta-go" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
         </button>
+
         {active &&
           (confirmDiscard ? (
             <div class="row gap">
@@ -99,7 +203,7 @@ export function Home({ active, done, next, deloadSuggested, settings, onStart, o
               </button>
             </div>
           ) : (
-            <button class="btn ghost small" onClick={() => setConfirmDiscard(true)}>
+            <button class="h-link" onClick={() => setConfirmDiscard(true)}>
               Släng pågående pass
             </button>
           ))}
@@ -122,44 +226,44 @@ export function Home({ active, done, next, deloadSuggested, settings, onStart, o
         </section>
       )}
 
-            <div class="week" aria-label="Veckans pass">
-        {days.map((d, i) => (
-          <div class="wd" key={i}>
-            {WEEKDAYS[i]}
-            {d.dayIds.length > 1 ? (
-              <div class={'dots' + (d.today ? ' today' : '')} role="img" aria-label={`${d.dayIds.length} pass: ${d.dayIds.join(', ')}`}>
+      <section class="h-week" aria-label="Veckans pass">
+        <GoalRing count={weekMain} />
+        <div class="h-strip">
+          {days.map((d, i) => (
+            <div class={'h-day' + (d.today ? ' today' : '')} key={i}>
+              <span>{WEEKDAYS[i]}</span>
+              <div class={'h-pill' + (d.dayIds.length ? ' done' : '')} role={d.dayIds.length ? 'img' : undefined} aria-label={d.dayIds.length ? `${d.dayIds.length} pass: ${d.dayIds.join(', ')}` : undefined}>
                 {d.dayIds.slice(0, 3).map((id, k) => (
-                  <div class="dot done" key={k}>
-                    {id}
-                  </div>
+                  <b key={k}>{id}</b>
                 ))}
               </div>
-            ) : (
-              <div class={'dot' + (d.dayId ? ' done' : '') + (d.today ? ' today' : '')}>{d.dayId ?? ''}</div>
-            )}
-          </div>
-        ))}
-      </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {!active && (
-        <div class="other">
-          <span class="muted">Annat pass</span>
-          {DAYS.map((d) => (
-            <button class="btn day" key={d.id} onClick={() => onStart(d.id)} aria-label={`Starta pass ${d.id}: ${d.title}`} title={d.title}>
-              {d.id}
-            </button>
-          ))}
-        </div>
-      )}
-      {!active && (
-        <div class="extras">
-          {EXTRA_DAYS.map((d) => (
-            <button class="btn extra" key={d.id} onClick={() => onStart(d.id)} aria-label={`Starta ${d.name}: ${d.focus}`}>
-              <b>{d.name}</b>
-              <span class="muted tnum">ca {estimateMinutes(d)} min</span>
-            </button>
-          ))}
-        </div>
+        <section class="h-more">
+          <h2>Andra pass</h2>
+          <div class="h-abc">
+            {DAYS.map((d) => (
+              <button key={d.id} onClick={() => onStart(d.id)} aria-label={`Starta pass ${d.id}: ${d.title}`} title={d.title}>
+                <b>{d.id}</b>
+                <span class="tnum">ca {estimateMinutes(d)} min</span>
+              </button>
+            ))}
+          </div>
+          <div class="h-extras">
+            {EXTRA_DAYS.map((d) => (
+              <button key={d.id} onClick={() => onStart(d.id)} aria-label={`Starta ${d.name}: ${d.focus}, ca ${estimateMinutes(d)} min`} title={`${d.name}, ca ${estimateMinutes(d)} min`}>
+                <i>
+                  <ExtraIcon id={d.id} />
+                </i>
+                <b>{d.name}</b>
+              </button>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );
