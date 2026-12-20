@@ -44,8 +44,6 @@ export function evaluateProgression(
   const allTop = complete && done.every((s) => (s.reps ?? 0) >= item.repsMax);
   const anyFail = done.some((s) => (s.reps ?? 0) < item.repsMin);
 
-  if (item.progression.kind === 'fixed') return hold('hold', prevWeight, 0);
-
   if (item.progression.kind === 'reps') {
     const r = hold(allTop ? 'up' : 'hold', prevWeight, 0);
     if (allTop) r.change.harder = true;

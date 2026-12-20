@@ -13,8 +13,7 @@ export interface ExerciseDef {
   unit?: 'sek';
 }
 
-/** `fixed`: föreskrivna set och reps som inte ska ändras av appen (ingen progression eller förslag) */
-export type Progression = { kind: 'weight'; inc: number } | { kind: 'reps' } | { kind: 'fixed' };
+export type Progression = { kind: 'weight'; inc: number } | { kind: 'reps' };
 
 export interface StrengthItem {
   exerciseId: string;

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { ExerciseLog, ExerciseState, HiitLog, Session, SetLog, Settings } from '../types';
-import { getDay, getExercise, hiitName, hiitResultText, hiitTitleFor, restText, targetText } from '../data/program';
+import { getDay, getExercise, hiitName, hiitPool, hiitResultText, hiitTitleFor, restText, targetText } from '../data/program';
 import { fmtKg } from '../logic/progression';
 import { nextSet, restAfterSet, supersetPairs } from '../logic/superset';
 import { platesPerSide } from '../logic/plates';
@@ -180,7 +180,7 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
                 </div>
                 <div class="ex-target">
                   <div class="tnum">{targetText(ex.sets.length, item.repsMin, item.repsMax, session.deload ? undefined : item.targetLabel, def.unit)}</div>
-                  {!badge && item.restSec > 0 && <div class="muted small-text">vila {restText(item.restSec)}</div>}
+                  {!badge && <div class="muted small-text">vila {restText(item.restSec)}</div>}
                 </div>
               </div>
               {item.role === 'accessory' && !ex.sets.some((x) => x.done) && (
@@ -284,7 +284,7 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
       {hiit && (
         <>
           <h2 class="h2">
-            {hiit.kind === 'flow' ? (session.items.length ? 'Del 2 · Rörlighet' : 'Rörlighetsflöde') : 'Del 2 · Högintensivt'}
+            {hiit.kind === 'flow' ? (session.dayId === 'K' ? 'Bålpass på tid' : session.items.length ? 'Del 2 · Rörlighet' : 'Rörlighetsflöde') : 'Del 2 · Högintensivt'}
           </h2>
           <section class="card hiit">
             <div class="ex-name">{hiitTitle}</div>
@@ -318,7 +318,7 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
                 {hiit.kind === 'flow' ? 'Starta flödet' : `Starta ${{ emom: 'EMOM', e2mom: 'E2MOM', amrap: 'AMRAP', fortime: 'På tid', intervals: 'intervaller' }[hiit.kind]}`}
               </button>
             )}
-            {!session.hiit && (
+            {!session.hiit && hiitPool(session.dayId).length > 1 && (
               <button class="btn ghost small swap" onClick={() => onChange((s) => swapHiit(s))}>
                 Byt upplägg
               </button>

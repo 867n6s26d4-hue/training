@@ -1,5 +1,5 @@
 import { METCONS } from './metcons';
-import { DAILY_CORE_SLOTS, EXTRA_EXERCISES, FLOWS, SHOULDER_CORE_PAIRS, SHOULDER_CORE_SLOTS } from './extras';
+import { CORE_FLOWS, EXTRA_EXERCISES, FLOWS, SHOULDER_CORE_PAIRS, SHOULDER_CORE_SLOTS } from './extras';
 import { LIFT_EXERCISES, LIFT_PAIRS, LIFT_SLOTS } from './lifting';
 import { flowSeconds } from '../logic/timerPlan';
 import type { DayDef, DayId, ExerciseDef, HiitSpec, SlotDef, StrengthItem } from '../types';
@@ -199,11 +199,10 @@ export const EXTRA_DAYS: DayDef[] = [
     name: 'Dagligt bål',
     extra: true,
     title: 'Dagligt bålpass',
-    focus: 'Fem bålövningar med fasta set och reps',
+    focus: 'Fem bålövningar på tid, med fasta set och reps',
     warmup: '',
-    slots: DAILY_CORE_SLOTS,
-    finisher: 'none',
-    strengthMin: 10,
+    slots: [],
+    finisher: 'flow',
   },
 ];
 
@@ -244,7 +243,7 @@ const KIND_ORDER: HiitSpec['kind'][] = ['fortime', 'amrap', 'emom', 'e2mom', 'in
 export function hiitPool(dayId: DayId): HiitSpec[] {
   const finisher = getDay(dayId).finisher;
   if (finisher === 'none') return [];
-  if (finisher === 'flow') return FLOWS;
+  if (finisher === 'flow') return dayId === 'K' ? CORE_FLOWS : FLOWS;
   const groups = KIND_ORDER.map((k) => METCONS.filter((m) => m.spec.kind === k && !m.avoid?.includes(dayId)).map((m) => m.spec));
   const out: HiitSpec[] = [];
   for (let i = 0; groups.some((g) => i < g.length); i++) for (const g of groups) if (i < g.length) out.push(g[i]);

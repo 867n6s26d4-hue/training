@@ -337,7 +337,7 @@ describe('förhandsvisning', () => {
 
 import { nextSet, restAfterSet, supersetPairs } from '../src/logic/superset';
 import { ALL_DAYS, EXTRA_DAYS } from '../src/data/program';
-import { FLOWS } from '../src/data/extras';
+import { CORE_FLOWS, FLOWS } from '../src/data/extras';
 import { MOTION, POSES } from '../src/data/poses';
 import { buildFlowPlan, expandFlow, flowSeconds } from '../src/logic/timerPlan';
 
@@ -522,34 +522,39 @@ describe('extrapass: tyngdlyftning', () => {
 
 describe('extrapass: dagligt bålpass', () => {
   const K = EXTRA_DAYS.find((d) => d.id === 'K')!;
-  it('har fem övningar med exakt föreskrivna set och reps, utan HIIT eller vila', () => {
+  const spec = CORE_FLOWS[0];
+  it('är ett tidsstyrt flöde utan styrkedel, och ingår inte i rotationen', () => {
     expect(K.extra).toBe(true);
-    expect(K.finisher).toBe('none');
-    expect(hiitPool('K')).toEqual([]);
-    const plan = K.slots.map((sl) => {
-      expect(sl.options).toHaveLength(1);
-      const o = sl.options[0];
-      expect(EXERCISES[o.exerciseId], o.exerciseId).toBeDefined();
-      expect(o.repsMin).toBe(o.repsMax);
-      expect(o.restSec).toBe(0);
-      return [EXERCISES[o.exerciseId].name, o.sets, o.repsMax];
-    });
-    expect(plan).toEqual([
-      ['Plankan', 2, 60],
-      ['Diagonallyft', 2, 15],
-      ['Höftlyft nivå 2', 2, 10],
-      ['Liggande dead bug', 2, 10],
-      ['Pilates simning nivå 3', 3, 10],
-    ]);
-    expect(EXERCISES[K.slots[0].options[0].exerciseId].unit).toBe('sek');
+    expect(K.slots).toHaveLength(0);
+    expect(K.finisher).toBe('flow');
+    expect(hiitPool('K')).toBe(CORE_FLOWS);
+    expect(CORE_FLOWS).toHaveLength(1);
+    expect(hiitPool('M')).toBe(FLOWS);
   });
-  it('appen föreslår aldrig ändrad dos för föreskrivna övningar', () => {
-    for (const sl of K.slots) {
-      const it = sl.options[0];
-      const sets = Array.from({ length: it.sets }, () => ({ weight: null, reps: it.repsMax + 5, done: true }));
-      const r = evaluateProgression(it, undefined, sets);
-      expect(r.change.reason).toBe('hold');
-      expect(r.change.harder).toBeUndefined();
-    }
+  it('har föreskrivna övningar, set och uppskattade tider per set', () => {
+    if (spec.kind !== 'flow') throw new Error('flöde väntat');
+    const steps = expandFlow(spec.steps);
+    expect(steps.map((x) => [x.title, x.sec])).toEqual([
+      ['Plankan · set 1 av 2', 60],
+      ['Plankan · set 2 av 2', 60],
+      ['Diagonallyft · set 1 av 2', 45],
+      ['Diagonallyft · set 2 av 2', 45],
+      ['Höftlyft nivå 2 · set 1 av 2', 40],
+      ['Höftlyft nivå 2 · set 2 av 2', 40],
+      ['Liggande dead bug · set 1 av 2', 40],
+      ['Liggande dead bug · set 2 av 2', 40],
+      ['Pilates simning nivå 3 · set 1 av 3', 40],
+      ['Pilates simning nivå 3 · set 2 av 3', 40],
+      ['Pilates simning nivå 3 · set 3 av 3', 40],
+    ]);
+    for (const x of steps) expect(x.cue.length).toBeGreaterThan(10);
+  });
+  it('tar ca 9 min inklusive 5 s paus mellan seten', () => {
+    if (spec.kind !== 'flow') throw new Error('flöde väntat');
+    expect(flowSeconds(spec.steps)).toBe(490 + 10 * 5);
+    expect(estimateMinutes(K)).toBe(9);
+    const plan = buildFlowPlan(spec.steps);
+    expect(plan.totalMs).toBe(5000 + 540 * 1000);
+    expect(plan.segments.filter((x) => x.kind === 'rest')).toHaveLength(10);
   });
 });

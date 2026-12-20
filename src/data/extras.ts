@@ -141,58 +141,7 @@ export const EXTRA_EXERCISES: Record<string, ExerciseDef> = {
     note: 'Häng i räcket, lyft raka ben mot stången, kontrollerat ner',
     kind: 'bodyweight',
   },
-  // Dagligt bålpass (K): fasta övningar, utförande enligt videorna i PhysiApp
-  kplank: {
-    id: 'kplank',
-    name: 'Plankan',
-    note: 'Håll 1 minut per set. Utförande enligt PhysiApp',
-    kind: 'bodyweight',
-    unit: 'sek',
-  },
-  kdiag: {
-    id: 'kdiag',
-    name: 'Diagonallyft',
-    note: 'Växla sida för varje rep (varannan sida). Utförande enligt PhysiApp',
-    kind: 'bodyweight',
-  },
-  khip: {
-    id: 'khip',
-    name: 'Höftlyft nivå 2',
-    note: 'Utförande enligt PhysiApp',
-    kind: 'bodyweight',
-  },
-  kdeadbug: {
-    id: 'kdeadbug',
-    name: 'Liggande dead bug',
-    note: 'Växla sida för varje rep (varannan sida). Utförande enligt PhysiApp',
-    kind: 'bodyweight',
-  },
-  kswim: {
-    id: 'kswim',
-    name: 'Pilates simning nivå 3',
-    note: 'Utförande enligt PhysiApp',
-    kind: 'bodyweight',
-  },
 };
-
-const fixed = { kind: 'fixed' } as const;
-const fixedItem = (exerciseId: string, sets: number, repsPerSet: number): StrengthItem => ({
-  exerciseId,
-  sets,
-  repsMin: repsPerSet,
-  repsMax: repsPerSet,
-  restSec: 0,
-  progression: fixed,
-});
-
-/** K: dagligt bålpass. Fem fasta övningar i ordning, med set och reps exakt som föreskrivet. Ingen rotation eller progression. */
-export const DAILY_CORE_SLOTS: SlotDef[] = [
-  { slot: 'k1', role: 'main', options: [fixedItem('kplank', 2, 60)] },
-  { slot: 'k2', role: 'main', options: [fixedItem('kdiag', 2, 15)] },
-  { slot: 'k3', role: 'main', options: [fixedItem('khip', 2, 10)] },
-  { slot: 'k4', role: 'main', options: [fixedItem('kdeadbug', 2, 10)] },
-  { slot: 'k5', role: 'main', options: [fixedItem('kswim', 3, 10)] },
-];
 
 /** S: tre par där en axelövning och en coreövning körs som superset */
 export const SHOULDER_CORE_SLOTS: SlotDef[] = [
@@ -285,5 +234,24 @@ export const FLOWS: HiitSpec[] = [
     step('Sfinxen', 45, 'På mage, uppstödd på underarmarna, lyft bröstet och slappna av i ländryggen.'),
     step('Barnets position', 60, 'Knäna brett isär, pannan mot golvet och armarna långt fram.'),
     step('Slutvila', 60, 'Ligg på rygg och andas långsamt.'),
+  ]),
+];
+
+/**
+ * K, dagligt bålpass: samma övningar, set och reps som föreskrivet, men körda på tid som ett flöde.
+ * Tiderna är mina uppskattningar av hur lång tid ett set tar i lugnt, kontrollerat tempo:
+ * plankan är föreskriven (1 min), de övriga är ca 3–4 s per rep (diagonallyft 15 reps, höftlyft 10,
+ * dead bug 10 och simning 10). Justera `sec` om det går snabbare eller långsammare. Utförande enligt PhysiApp.
+ */
+const sets = (name: string, n: number, sec: number, cue: string): FlowStep[] =>
+  Array.from({ length: n }, (_, i) => step(`${name} · set ${i + 1} av ${n}`, sec, cue));
+
+export const CORE_FLOWS: HiitSpec[] = [
+  flow('Dagligt bålpass', 'Fem bålövningar på tid. Gå aldrig in i smärta.', [
+    ...sets('Plankan', 2, 60, 'Håll 1 minut. Utförande enligt PhysiApp.'),
+    ...sets('Diagonallyft', 2, 45, '15 reps, växla sida för varje rep, lugnt tempo. Utförande enligt PhysiApp.'),
+    ...sets('Höftlyft nivå 2', 2, 40, '10 reps i lugnt tempo. Utförande enligt PhysiApp.'),
+    ...sets('Liggande dead bug', 2, 40, '10 reps, växla sida för varje rep, lugnt tempo. Utförande enligt PhysiApp.'),
+    ...sets('Pilates simning nivå 3', 3, 40, '10 reps i lugnt tempo. Utförande enligt PhysiApp.'),
   ]),
 ];
