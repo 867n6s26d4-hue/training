@@ -1,10 +1,10 @@
 import { useState } from 'preact/hooks';
 import type { Session, Settings } from '../types';
 import { getDay, getExercise } from '../data/program';
-import { monthCount, sessionMinutes, sessionVolume, weekDays, weekStreak, weeklyCounts } from '../logic/stats';
+import { STREAK_MOBILITY_GOAL, STREAK_TRAIN_GOAL, monthCount, sessionMinutes, sessionVolume, streakStatus, streakWeeks, weekComplete, weekCounts, weekDays } from '../logic/stats';
 import { useLive } from '../hooks';
 import { db } from '../db';
-import { GoalRing, WEEKDAYS, WEEK_GOAL } from './parts';
+import { GoalRing, WEEKDAYS } from './parts';
 import type { DayId } from '../types';
 
 interface Props {
@@ -59,20 +59,44 @@ function BigFlame() {
   );
 }
 
+function NeedRow({ label, kind, need }: { label: string; kind: 'train' | 'mob'; need: { done: number; goal: number; ok: boolean } }) {
+  const met = need.done >= need.goal;
+  return (
+    <div class={'d2-need-row' + (met ? ' met' : !need.ok ? ' bad' : '')}>
+      <span class="d2-need-l">
+        <i class={'d2-shape ' + kind} aria-hidden="true" />
+        {label}
+      </span>
+      <div class="d2-need-bar" role="img" aria-label={`${label}: ${need.done} av ${need.goal} dagar`}>
+        {Array.from({ length: need.goal }, (_, i) => (
+          <b key={i} class={i < need.done ? 'on' : ''} />
+        ))}
+      </div>
+      <span class="d2-need-n tnum">
+        {Math.min(need.done, need.goal)}/{need.goal}
+      </span>
+    </div>
+  );
+}
+
 /** Startsidan: översikt och statistik, med Träna som väg vidare till passväljaren */
 export function Home({ active, done, next, deloadSuggested, settings, onTrain, onResume, onDiscardActive, onSetDeload }: Props) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const now = Date.now();
   const stateRows = useLive(() => db.exerciseState.toArray(), []);
   const days = weekDays(done, now);
-  const streak = weekStreak(done.map((s) => s.startedAt), now);
-  const weekMain = days.flatMap((d) => d.dayIds).filter((id) => id === 'A' || id === 'B' || id === 'C').length;
+  const streak = streakWeeks(done, now);
+  const st = streakStatus(done, now);
   const ws = days[0].start;
   const thisWeek = done.filter((s) => s.startedAt >= ws);
   const weekMin = thisWeek.reduce((a, s) => a + sessionMinutes(s), 0);
   const weekVol = thisWeek.reduce((a, s) => a + sessionVolume(s), 0);
   const month = monthCount(done, now);
-  const weeks = weeklyCounts(done, now, 6);
+  const weeks = Array.from({ length: 6 }, (_, k) => {
+    const start = new Date(ws);
+    start.setDate(start.getDate() - 7 * (5 - k));
+    return { start: start.getTime(), c: weekCounts(done, start.getTime()) };
+  });
   const recent = [...done].sort((a, b) => b.startedAt - a.startedAt).slice(0, 3);
   const dur = fmtDuration(weekMin);
   const vol = fmtVolume(weekVol);
@@ -90,19 +114,20 @@ export function Home({ active, done, next, deloadSuggested, settings, onTrain, o
   const top = weights.slice(0, 4);
 
   const nextDay = getDay(next);
-  const remaining = Math.max(0, WEEK_GOAL - weekMain);
-  const pct = Math.round((Math.min(weekMain, WEEK_GOAL) / WEEK_GOAL) * 100);
+  const steps = Math.min(st.train.done, STREAK_TRAIN_GOAL) + Math.min(st.mobility.done, STREAK_MOBILITY_GOAL);
+  const totalSteps = STREAK_TRAIN_GOAL + STREAK_MOBILITY_GOAL;
+  const pct = Math.round((steps / totalSteps) * 100);
   const hour = new Date(now).getHours();
   const greeting = hour < 10 ? 'God morgon' : hour < 18 ? 'God dag' : 'God kväll';
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const missing = [st.train.left > 0 && plural(st.train.left, 'träningspass', 'träningspass'), st.mobility.left > 0 && plural(st.mobility.left, 'rörlighetspass', 'rörlighetspass')].filter(Boolean).join(' och ');
   const note = active
     ? 'Du har ett pass igång.'
-    : remaining === 0
-      ? 'Veckomålet är nått. Starkt jobbat.'
-      : weekMain > 0
-        ? `${remaining} ${remaining === 1 ? 'pass' : 'pass'} kvar till veckomålet.`
-        : streak > 0
-          ? 'Gör ett pass den här veckan för att hålla din streak.'
-          : 'Gör ett pass för att starta en streak.';
+    : st.complete
+      ? 'Streaken är säkrad den här veckan.'
+      : !st.achievable
+        ? 'Streaken går inte att rädda den här veckan.'
+        : `Kvar för streaken: ${missing}.`;
 
   return (
     <div class="screen home d2">
@@ -121,10 +146,11 @@ export function Home({ active, done, next, deloadSuggested, settings, onTrain, o
               {streak} {streak === 1 ? 'vecka' : 'veckor'}
             </b>
           </div>
-          <div class="d2-dots" role="img" aria-label={`Veckans pass: ${days.map((d) => d.dayIds.length).join(', ')}`}>
+          <div class="d2-dots" role="img" aria-label={`Träning ${st.train.done} av ${STREAK_TRAIN_GOAL}, rörlighet ${st.mobility.done} av ${STREAK_MOBILITY_GOAL} den här veckan`}>
             {days.map((d, i) => (
               <div key={i} class={'d2-day' + (d.today ? ' today' : '')}>
-                <i class={d.dayIds.length ? (d.dayIds.length > 1 ? 'on two' : 'on') : ''}>{d.dayIds.length > 1 ? d.dayIds.length : ''}</i>
+                <i class={st.counts.trainDays[i] ? 'on' : ''} />
+                <i class={'mob' + (st.counts.mobilityDays[i] ? ' on' : '')} />
                 <span>{WEEKDAYS[i]}</span>
               </div>
             ))}
@@ -196,20 +222,33 @@ export function Home({ active, done, next, deloadSuggested, settings, onTrain, o
         </section>
       )}
 
+      <section class="d2-need" aria-label="Krav för veckans streak">
+        <h2>Veckans streak</h2>
+        <NeedRow label="Träning" kind="train" need={st.train} />
+        <NeedRow label="Rörlighet" kind="mob" need={st.mobility} />
+        <p class="d2-need-foot">
+          {st.complete
+            ? 'Klart för veckan.'
+            : st.achievable
+              ? 'Ett pass av varje sort per dag räknas. Träning är A, B, C, Axlar och Tyngdlyftning.'
+              : 'Det räcker inte med dagar kvar. Nästa vecka börjar en ny chans.'}
+        </p>
+      </section>
+
       <section class="d2-pair" aria-label="Veckomål och resultat">
         <div class="d2-card lime">
-          <h2>Veckomål</h2>
+          <h2>Streak</h2>
           <p>
-            {Math.min(weekMain, WEEK_GOAL)}/{WEEK_GOAL} pass
+            {steps}/{totalSteps} steg
           </p>
-          <GoalRing count={weekMain} />
+          <GoalRing count={steps} total={totalSteps} unit="steg" />
         </div>
         <div class="d2-card dark">
           <h2>Resultat</h2>
-          <p>Senaste 6 veckorna</p>
-          <div class="d2-grid" role="img" aria-label={`Pass per vecka: ${weeks.map((w) => w.count).join(', ')}`}>
+          <p>Veckor som höll streaken</p>
+          <div class="d2-grid" role="img" aria-label={`Veckor som höll streaken: ${weeks.map((w) => (weekComplete(w.c) ? 'ja' : 'nej')).join(', ')}`}>
             {weeks.map((w) => (
-              <i key={w.start} class={w.count >= WEEK_GOAL ? 'full' : w.count > 0 ? 'some' : ''} title={`${w.count} pass`} />
+              <i key={w.start} class={weekComplete(w.c) ? 'full' : w.c.train + w.c.mobility > 0 ? 'some' : ''} title={`Träning ${w.c.train}, rörlighet ${w.c.mobility}`} />
             ))}
           </div>
         </div>

@@ -12,17 +12,87 @@ function addDays(ms: number, n: number): number {
   return d.getTime();
 }
 
-/** Antal veckor i rad med minst ett avslutat pass. Pågående vecka utan pass bryter inte serien. */
-export function weekStreak(sessionTimes: number[], now: number): number {
-  const weeks = new Set(sessionTimes.map(weekStart));
+/** Pass som räknas som träning respektive rörlighet för veckans streak */
+export const STREAK_TRAIN_IDS = ['A', 'B', 'C', 'S', 'L'];
+export const STREAK_MOBILITY_IDS = ['M'];
+/** Streaken hålls om veckan har minst så här många dagar med varje sort. Max ett pass av varje sort räknas per dag. */
+export const STREAK_TRAIN_GOAL = 3;
+export const STREAK_MOBILITY_GOAL = 3;
+
+export interface WeekCounts {
+  /** Dagar (måndag först) med minst ett träningspass */
+  trainDays: boolean[];
+  /** Dagar (måndag först) med minst ett rörlighetspass */
+  mobilityDays: boolean[];
+  train: number;
+  mobility: number;
+}
+
+/** Vad som räknas mot streaken för veckan som börjar `ws` */
+export function weekCounts(sessions: { startedAt: number; dayId: string }[], ws: number): WeekCounts {
+  const trainDays: boolean[] = [];
+  const mobilityDays: boolean[] = [];
+  for (let i = 0; i < 7; i++) {
+    const start = addDays(ws, i);
+    const end = addDays(start, 1);
+    const day = sessions.filter((s) => s.startedAt >= start && s.startedAt < end);
+    trainDays.push(day.some((s) => STREAK_TRAIN_IDS.includes(s.dayId)));
+    mobilityDays.push(day.some((s) => STREAK_MOBILITY_IDS.includes(s.dayId)));
+  }
+  return { trainDays, mobilityDays, train: trainDays.filter(Boolean).length, mobility: mobilityDays.filter(Boolean).length };
+}
+
+export function weekComplete(c: WeekCounts): boolean {
+  return c.train >= STREAK_TRAIN_GOAL && c.mobility >= STREAK_MOBILITY_GOAL;
+}
+
+/**
+ * Antal veckor i rad som uppfyller kraven. Innevarande vecka räknas när den är klar,
+ * men bryter inte serien så länge den pågår.
+ */
+export function streakWeeks(sessions: { startedAt: number; dayId: string }[], now: number): number {
   let w = weekStart(now);
-  if (!weeks.has(w)) w = addDays(w, -7);
+  if (!weekComplete(weekCounts(sessions, w))) w = addDays(w, -7);
   let n = 0;
-  while (weeks.has(w)) {
+  const first = sessions.reduce((m, s) => Math.min(m, s.startedAt), Infinity);
+  while (w + 7 * 86400000 > first && weekComplete(weekCounts(sessions, w))) {
     n++;
     w = addDays(w, -7);
   }
   return n;
+}
+
+export interface StreakNeed {
+  done: number;
+  goal: number;
+  /** Hur många fler dagar som krävs */
+  left: number;
+  /** Dagar kvar i veckan som kan ge ett pass av sorten (idag räknas om det inte redan är gjort) */
+  daysLeft: number;
+  ok: boolean;
+}
+
+export interface StreakStatus {
+  train: StreakNeed;
+  mobility: StreakNeed;
+  complete: boolean;
+  /** Går det fortfarande att nå båda kraven den här veckan? */
+  achievable: boolean;
+  counts: WeekCounts;
+}
+
+export function streakStatus(sessions: { startedAt: number; dayId: string }[], now: number): StreakStatus {
+  const ws = weekStart(now);
+  const c = weekCounts(sessions, ws);
+  const today = Math.min(6, Math.max(0, Math.floor((new Date(now).setHours(0, 0, 0, 0) - ws) / 86400000 + 0.5)));
+  const need = (days: boolean[], done: number, goal: number): StreakNeed => {
+    const daysLeft = 6 - today + (days[today] ? 0 : 1);
+    const left = Math.max(0, goal - done);
+    return { done, goal, left, daysLeft, ok: left <= daysLeft };
+  };
+  const train = need(c.trainDays, c.train, STREAK_TRAIN_GOAL);
+  const mobility = need(c.mobilityDays, c.mobility, STREAK_MOBILITY_GOAL);
+  return { train, mobility, complete: weekComplete(c), achievable: train.ok && mobility.ok, counts: c };
 }
 
 export interface WeekDay {

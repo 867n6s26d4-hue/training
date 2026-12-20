@@ -296,7 +296,7 @@ describe('passlängd', () => {
   });
 });
 
-import { weekStart, weekStreak, weekDays, sessionMinutes, sessionVolume, weeklyCounts, isoWeek, monthCount } from '../src/logic/stats';
+import { weekStart, streakWeeks, streakStatus, weekDays, sessionMinutes, sessionVolume, weeklyCounts, isoWeek, monthCount } from '../src/logic/stats';
 import { describeItem } from '../src/logic/preview';
 import type { PlanItem } from '../src/types';
 
@@ -307,12 +307,52 @@ describe('veckostatistik', () => {
     expect(weekStart(d(2026, 10, 18, 23))).toBe(d(2026, 10, 12, 0));
     expect(weekStart(d(2026, 10, 19, 0))).toBe(d(2026, 10, 19, 0));
   });
-  it('serie: räknar veckor i rad, pågående vecka utan pass bryter inte', () => {
-    const times = [d(2026, 9, 29), d(2026, 10, 6), d(2026, 10, 8), d(2026, 10, 13)];
-    expect(weekStreak(times, d(2026, 10, 15))).toBe(3);
-    expect(weekStreak([d(2026, 10, 6)], d(2026, 10, 15))).toBe(1);
-    expect(weekStreak([d(2026, 9, 22)], d(2026, 10, 15))).toBe(0);
-    expect(weekStreak([], d(2026, 10, 15))).toBe(0);
+  it('streak: tre träningsdagar och tre rörlighetsdagar per vecka, max ett av varje per dag', () => {
+    const wk = (mon: number) => [
+      { startedAt: d(2026, 10, mon), dayId: 'A' },
+      { startedAt: d(2026, 10, mon + 1), dayId: 'B' },
+      { startedAt: d(2026, 10, mon + 2), dayId: 'C' },
+      { startedAt: d(2026, 10, mon), dayId: 'M' },
+      { startedAt: d(2026, 10, mon + 1), dayId: 'M' },
+      { startedAt: d(2026, 10, mon + 3), dayId: 'M' },
+    ];
+    const all = [...wk(5), ...wk(12)];
+    expect(streakWeeks(all, d(2026, 10, 15))).toBe(2);
+    // två träningspass samma dag räknas som en dag
+    const dup = [
+      { startedAt: d(2026, 10, 12, 8), dayId: 'A' },
+      { startedAt: d(2026, 10, 12, 18), dayId: 'B' },
+      { startedAt: d(2026, 10, 13), dayId: 'C' },
+      { startedAt: d(2026, 10, 12), dayId: 'M' },
+      { startedAt: d(2026, 10, 13), dayId: 'M' },
+      { startedAt: d(2026, 10, 14), dayId: 'M' },
+    ];
+    expect(streakWeeks(dup, d(2026, 10, 15))).toBe(0);
+    // pågående vecka bryter inte serien, men en saknad vecka gör det
+    expect(streakWeeks(wk(5), d(2026, 10, 15))).toBe(1);
+    expect(streakWeeks(wk(5), d(2026, 10, 22))).toBe(0);
+    expect(streakWeeks([], d(2026, 10, 15))).toBe(0);
+    // bål och bara rörlighet utan träning räknas inte
+    expect(streakWeeks([{ startedAt: d(2026, 10, 12), dayId: 'K' }], d(2026, 10, 15))).toBe(0);
+  });
+  it('streakStatus: vad som saknas och om det går att nå', () => {
+    const ss = [
+      { startedAt: d(2026, 10, 12), dayId: 'A' },
+      { startedAt: d(2026, 10, 13), dayId: 'M' },
+    ];
+    const onThu = streakStatus(ss, d(2026, 10, 15)); // torsdag, 4 dagar kvar inklusive idag
+    expect(onThu.train).toMatchObject({ done: 1, left: 2, daysLeft: 4, ok: true });
+    expect(onThu.mobility).toMatchObject({ done: 1, left: 2, daysLeft: 4, ok: true });
+    expect(onThu.achievable).toBe(true);
+    const onSat = streakStatus(ss, d(2026, 10, 17)); // lördag, 2 dagar kvar
+    expect(onSat.train.daysLeft).toBe(2);
+    expect(onSat.achievable).toBe(true);
+    const onSun = streakStatus(ss, d(2026, 10, 18));
+    expect(onSun.train.daysLeft).toBe(1);
+    expect(onSun.achievable).toBe(false);
+    // idag redan gjort räknas inte som en ledig dag
+    const done = streakStatus([...ss, { startedAt: d(2026, 10, 18, 7), dayId: 'B' }], d(2026, 10, 18, 20));
+    expect(done.train.daysLeft).toBe(0);
   });
   it('veckodagar med pass och idag', () => {
     const days = weekDays(

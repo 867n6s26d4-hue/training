@@ -76,29 +76,29 @@ export function Flame() {
 }
 
 /** Tre segment, ett per pass i veckomålet. Fyllda segment ritas upp en gång när sidan visas. */
-export function GoalRing({ count }: { count: number }) {
+export function GoalRing({ count, total = WEEK_GOAL, unit = 'pass' }: { count: number; total?: number; unit?: string }) {
   const R = 36;
   const C = 44;
-  const gap = 16;
+  const gap = total > 4 ? 9 : 16;
   const arc = (i: number) => {
-    const a0 = ((-90 + i * (360 / WEEK_GOAL) + gap / 2) * Math.PI) / 180;
-    const a1 = ((-90 + (i + 1) * (360 / WEEK_GOAL) - gap / 2) * Math.PI) / 180;
+    const a0 = ((-90 + i * (360 / total) + gap / 2) * Math.PI) / 180;
+    const a1 = ((-90 + (i + 1) * (360 / total) - gap / 2) * Math.PI) / 180;
     const p = (a: number) => `${(C + R * Math.cos(a)).toFixed(2)} ${(C + R * Math.sin(a)).toFixed(2)}`;
     return `M ${p(a0)} A ${R} ${R} 0 0 1 ${p(a1)}`;
   };
   return (
-    <div class="h-ring" role="img" aria-label={`${count} av ${WEEK_GOAL} pass den här veckan`}>
+    <div class="h-ring" role="img" aria-label={`${count} av ${total} ${unit} den här veckan`}>
       <svg viewBox="0 0 88 88" width="88" height="88">
-        {Array.from({ length: WEEK_GOAL }, (_, i) => (
+        {Array.from({ length: total }, (_, i) => (
           <path key={'t' + i} d={arc(i)} class="h-ring-track" pathLength={1} />
         ))}
-        {Array.from({ length: Math.min(count, WEEK_GOAL) }, (_, i) => (
+        {Array.from({ length: Math.min(count, total) }, (_, i) => (
           <path key={'f' + i} d={arc(i)} class="h-ring-fill" pathLength={1} style={{ animationDelay: `${120 + i * 140}ms` }} />
         ))}
       </svg>
       <div class="h-ring-mid">
         <b class="tnum">{count}</b>
-        <span>av {WEEK_GOAL}</span>
+        <span>av {total}</span>
       </div>
     </div>
   );
