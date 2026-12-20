@@ -152,7 +152,7 @@ export const EXTRA_EXERCISES: Record<string, ExerciseDef> = {
   kdiag: {
     id: 'kdiag',
     name: 'Diagonallyft',
-    note: 'Utförande enligt PhysiApp',
+    note: 'Växla sida för varje rep (varannan sida). Utförande enligt PhysiApp',
     kind: 'bodyweight',
   },
   khip: {
@@ -164,7 +164,7 @@ export const EXTRA_EXERCISES: Record<string, ExerciseDef> = {
   kdeadbug: {
     id: 'kdeadbug',
     name: 'Liggande dead bug',
-    note: 'Utförande enligt PhysiApp',
+    note: 'Växla sida för varje rep (varannan sida). Utförande enligt PhysiApp',
     kind: 'bodyweight',
   },
   kswim: {
