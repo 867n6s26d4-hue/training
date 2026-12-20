@@ -126,7 +126,17 @@ export function Home({ active, done, next, deloadSuggested, settings, onStart, o
         {days.map((d, i) => (
           <div class="wd" key={i}>
             {WEEKDAYS[i]}
-            <div class={'dot' + (d.dayId ? ' done' : '') + (d.today ? ' today' : '')}>{d.dayId ?? ''}</div>
+            {d.dayIds.length > 1 ? (
+              <div class={'dots' + (d.today ? ' today' : '')} role="img" aria-label={`${d.dayIds.length} pass: ${d.dayIds.join(', ')}`}>
+                {d.dayIds.slice(0, 3).map((id, k) => (
+                  <div class="dot done" key={k}>
+                    {id}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div class={'dot' + (d.dayId ? ' done' : '') + (d.today ? ' today' : '')}>{d.dayId ?? ''}</div>
+            )}
           </div>
         ))}
       </div>

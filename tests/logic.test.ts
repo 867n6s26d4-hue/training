@@ -323,6 +323,20 @@ describe('veckostatistik', () => {
     expect(days.map((x) => x.dayId)).toEqual(['A', undefined, 'B', undefined, undefined, undefined, undefined]);
     expect(days.findIndex((x) => x.today)).toBe(3);
   });
+  it('flera pass samma dag samlas i tidsordning', () => {
+    const days = weekDays(
+      [
+        { startedAt: d(2026, 10, 14, 19), dayId: 'K' },
+        { startedAt: d(2026, 10, 14, 7), dayId: 'M' },
+        { startedAt: d(2026, 10, 12, 18), dayId: 'A' },
+      ],
+      d(2026, 10, 15),
+    );
+    expect(days[2].dayIds).toEqual(['M', 'K']);
+    expect(days[2].dayId).toBe('M');
+    expect(days[0].dayIds).toEqual(['A']);
+    expect(days[1].dayIds).toEqual([]);
+  });
 });
 
 describe('förhandsvisning', () => {

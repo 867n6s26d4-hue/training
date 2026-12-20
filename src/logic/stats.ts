@@ -30,6 +30,8 @@ export interface WeekDay {
   today: boolean;
   /** Passtyp för första avslutade passet den dagen */
   dayId?: string;
+  /** Passtyp för alla avslutade pass den dagen, i tidsordning (tom om inga pass) */
+  dayIds: string[];
 }
 
 /** Måndag till söndag för veckan som `now` ligger i, med avslutade pass utplacerade */
@@ -40,9 +42,9 @@ export function weekDays(sessions: { startedAt: number; dayId: string }[], now: 
   return Array.from({ length: 7 }, (_, i) => {
     const start = addDays(ws, i);
     const end = addDays(start, 1);
-    const hit = sessions
+    const hits = sessions
       .filter((s) => s.startedAt >= start && s.startedAt < end)
-      .sort((a, b) => a.startedAt - b.startedAt)[0];
-    return { start, today: start === todayStart.getTime(), dayId: hit?.dayId };
+      .sort((a, b) => a.startedAt - b.startedAt);
+    return { start, today: start === todayStart.getTime(), dayId: hits[0]?.dayId, dayIds: hits.map((h) => h.dayId) };
   });
 }
