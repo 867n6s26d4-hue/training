@@ -140,7 +140,12 @@ export const EXTRA_EXERCISES: Record<string, ExerciseDef> = {
     name: 'Hängande benlyft',
     note: 'Häng i räcket, lyft raka ben mot stången, kontrollerat ner',
     kind: 'bodyweight',
-  },
+  },  // Äldre format av Dagligt bål (reps i stället för tid). Används bara så att gamla pass i historiken går att visa.
+  kplank: { id: 'kplank', name: 'Plankan', kind: 'bodyweight', unit: 'sek' },
+  kdiag: { id: 'kdiag', name: 'Diagonallyft', kind: 'bodyweight' },
+  khip: { id: 'khip', name: 'Höftlyft nivå 2', kind: 'bodyweight' },
+  kdeadbug: { id: 'kdeadbug', name: 'Liggande dead bug', kind: 'bodyweight' },
+  kswim: { id: 'kswim', name: 'Pilates simning nivå 3', kind: 'bodyweight' },
 };
 
 /** S: tre par där en axelövning och en coreövning körs som superset */

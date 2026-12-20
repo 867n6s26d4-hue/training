@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useErrorBoundary, useRef, useState } from 'preact/hooks';
 import type { DayId, ExerciseState, Session } from './types';
 import { DEFAULT_SETTINGS } from './types';
 import {
@@ -58,6 +58,8 @@ export function App() {
   const [summary, setSummary] = useState<Session | null>(null);
   const [error, setError] = useState('');
   const ref = useRef<Session | null>(null);
+  // Fångar renderingsfel så att skärmen aldrig blir helsvart utan väg tillbaka
+  const [crash, resetCrash] = useErrorBoundary();
 
   const settings = useLive(getSettings, []);
   const active = useLive(getActiveSession, []);
@@ -137,6 +139,39 @@ export function App() {
     setView('tabs');
   };
 
+  const toHome = () => {
+    cleanup();
+    ref.current = null;
+    setWorking(null);
+    setView('tabs');
+    setTab('home');
+    resetCrash();
+  };
+
+  if (crash) {
+    return (
+      <div class="screen">
+        <h1 class="h1">Något gick fel</h1>
+        <p class="muted">{String((crash as Error)?.message ?? crash)}</p>
+        <div class="col gap">
+          <button class="btn primary xl" onClick={toHome}>
+            Till Hem
+          </button>
+          {active?.id !== undefined && (
+            <button
+              class="btn ghost"
+              onClick={() => {
+                void discardSession(active.id as number).then(toHome);
+              }}
+            >
+              Släng pågående pass
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (view === 'workout' && working) {
     return (
       <>
@@ -169,6 +204,9 @@ export function App() {
           settings={cfg}
           onStart={onStart}
           onResume={onResume}
+          onDiscardActive={() => {
+            if (active?.id !== undefined) void discardSession(active.id);
+          }}
           onSetDeload={(on) => void setDeload(on)}
         />
       )}

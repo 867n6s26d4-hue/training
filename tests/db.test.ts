@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   AppDB,
@@ -269,5 +270,30 @@ describe('export och import', () => {
     await expect(importAll({ app: 'nåt annat' })).rejects.toThrow();
     await expect(importAll({ ...exp, sessions: [{ foo: 1 }] })).rejects.toThrow();
     expect((await listDoneSessions()).length).toBe(1);
+  });
+});
+
+describe('migrering: dagligt bål i äldre reps-format', () => {
+  it('bygger om ett pågående pass så att det går att öppna, och lämnar avslutade pass orörda', async () => {
+    const stores = { sessions: '++id, dayId, status, startedAt', exerciseState: 'exerciseId', settings: 'key' };
+    const old = new Dexie('mig-' + n);
+    old.version(2).stores(stores);
+    const base = { dayId: 'K', deload: false, block: 0, hiitVariant: 0, variants: { k1: 0 } };
+    const item = { exerciseId: 'kplank', sets: 2, repsMin: 60, repsMax: 60, restSec: 0, progression: { kind: 'fixed' }, slot: 'k1', role: 'main' };
+    const log = { exerciseId: 'kplank', sets: [{ weight: null, reps: 60, done: true }] };
+    await old.table('sessions').bulkAdd([
+      { ...base, startedAt: 1, status: 'done', endedAt: 2, items: [item], strength: [log] },
+      { ...base, startedAt: 3, status: 'active', items: [item], strength: [log] },
+    ]);
+    old.close();
+    useDb(new AppDB('mig-' + n));
+    const a = (await getActiveSession())!;
+    expect(a.dayId).toBe('K');
+    expect(a.items).toEqual([]);
+    expect(a.strength).toEqual([]);
+    expect(a.hiitSpec?.kind).toBe('flow');
+    const done = await listDoneSessions();
+    expect(done).toHaveLength(1);
+    expect(done[0].items[0].exerciseId).toBe('kplank');
   });
 });

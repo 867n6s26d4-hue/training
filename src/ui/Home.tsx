@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import type { DayId, Session, Settings } from '../types';
 import { DAYS, EXTRA_DAYS, estimateMinutes, getDay, hiitTitleFor } from '../data/program';
 import { describeItem } from '../logic/preview';
@@ -13,13 +14,16 @@ interface Props {
   settings: Settings;
   onStart: (day: DayId) => void;
   onResume: () => void;
+  /** Kastar det pågående passet (utan att logga det) */
+  onDiscardActive: () => void;
   onSetDeload: (on: boolean) => void;
 }
 
 const WEEKDAYS = ['M', 'T', 'O', 'T', 'F', 'L', 'S'];
 const dateFmt = new Intl.DateTimeFormat('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
 
-export function Home({ active, done, next, deloadSuggested, settings, onStart, onResume, onSetDeload }: Props) {
+export function Home({ active, done, next, deloadSuggested, settings, onStart, onResume, onDiscardActive, onSetDeload }: Props) {
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const now = Date.now();
   const heroDay = active ? active.dayId : next;
   const day = getDay(heroDay);
@@ -84,6 +88,21 @@ export function Home({ active, done, next, deloadSuggested, settings, onStart, o
           {active ? 'Fortsätt passet' : `Starta pass ${day.id}`}
           <span aria-hidden="true">›</span>
         </button>
+        {active &&
+          (confirmDiscard ? (
+            <div class="row gap">
+              <button class="btn danger grow" onClick={onDiscardActive}>
+                Släng passet
+              </button>
+              <button class="btn grow" onClick={() => setConfirmDiscard(false)}>
+                Behåll
+              </button>
+            </div>
+          ) : (
+            <button class="btn ghost small" onClick={() => setConfirmDiscard(true)}>
+              Släng pågående pass
+            </button>
+          ))}
       </section>
 
       {!active && deloadSuggested && (

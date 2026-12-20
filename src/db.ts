@@ -11,6 +11,7 @@ import {
   type Settings,
 } from './types';
 import { DAYS, getDay, getSlot, hiitPool, pickHiit, pickOption } from './data/program';
+import { CORE_FLOWS } from './data/extras';
 import { deloadSets, evaluateProgression, plannedReps } from './logic/progression';
 
 interface SettingRow {
@@ -39,6 +40,17 @@ export class AppDB extends Dexie {
         const old = await t.filter((x: Partial<Session>) => !x.items).toArray();
         for (const x of old) {
           if (x.status === 'active') await t.delete(x.id);
+        }
+      });
+    // v3: Dagligt bål (K) är nu ett tidsstyrt flöde. Ett pågående pass i det äldre reps-formatet byggs om till det nya
+    // (det går inte att öppna längre). Avslutade pass lämnas orörda.
+    this.version(3)
+      .stores(stores)
+      .upgrade(async (tx) => {
+        const t = tx.table('sessions');
+        const old = await t.filter((x: Partial<Session>) => x.dayId === 'K' && x.status === 'active' && !x.hiitSpec).toArray();
+        for (const x of old) {
+          await t.put({ ...x, items: [], variants: {}, strength: [], hiitSpec: CORE_FLOWS[0], hiitVariant: 0 });
         }
       });
   }
