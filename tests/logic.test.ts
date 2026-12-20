@@ -473,6 +473,8 @@ describe('extrapass: rörlighet', () => {
     expect(flow[0].next).toBe('B · vänster');
     expect(flow[2].next).toBe('Klart');
     expect(p.events.filter((e) => e.sound === 'step').map((e) => e.at)).toEqual([5000, 35000, 80000]);
+    // Kort pip 5 s före varje stegbyte (och före slutet)
+    expect(p.events.filter((e) => e.sound === 'tick' && e.at > 5000).map((e) => e.at)).toEqual([30000, 75000, 120000]);
     expect(p.events.at(-1)).toEqual({ at: p.totalMs, sound: 'final' });
     expect(stateAt(p, 40000).segment.title).toBe('B · vänster');
   });

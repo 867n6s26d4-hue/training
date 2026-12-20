@@ -259,6 +259,8 @@ export function buildFlowPlan(steps: FlowStep[], leadInSec = 5): Plan {
       next: i + 1 < flat.length ? flat[i + 1].title : 'Klart',
     });
     events.push({ at: t, sound: 'step' });
+    // Kort pip när 5 s återstår, så man hinner förbereda bytet (hoppas över för mycket korta steg)
+    if (x.sec >= 10) events.push({ at: t + x.sec * 1000 - 5000, sound: 'tick' });
     t += x.sec * 1000;
   });
   events.push({ at: t, sound: 'final' });
