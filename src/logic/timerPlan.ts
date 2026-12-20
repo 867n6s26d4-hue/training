@@ -1,6 +1,6 @@
 import type { FlowStep, HiitSpec } from '../types';
 
-export type SoundId = 'tick' | 'go' | 'rest' | 'warn' | 'final';
+export type SoundId = 'tick' | 'go' | 'rest' | 'warn' | 'final' | 'step';
 export interface TimerEvent {
   at: number;
   sound: SoundId;
@@ -235,7 +235,7 @@ export function flowSeconds(steps: FlowStep[]): number {
   return expandFlow(steps).reduce((n, x) => n + x.sec, 0);
 }
 
-/** Rörlighetsflöde: steg av olika längd efter varandra. Mjuk signal vid varje stegbyte, tydlig i slutet. */
+/** Rörlighetsflöde: steg av olika längd efter varandra. Tydlig tvåtonssignal ('step') vid varje stegbyte, tydlig i slutet. */
 export function buildFlowPlan(steps: FlowStep[], leadInSec = 5): Plan {
   const L = leadInSec * 1000;
   const flat = expandFlow(steps);
@@ -258,7 +258,7 @@ export function buildFlowPlan(steps: FlowStep[], leadInSec = 5): Plan {
       mirror: x.mirror,
       next: i + 1 < flat.length ? flat[i + 1].title : 'Klart',
     });
-    events.push({ at: t, sound: 'rest' });
+    events.push({ at: t, sound: 'step' });
     t += x.sec * 1000;
   });
   events.push({ at: t, sound: 'final' });

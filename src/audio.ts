@@ -6,13 +6,26 @@ import type { SoundId } from './logic/timerPlan';
  * Web Audio tappar ljudklockan i hemskärmsläge, medan ljudelement var pålitliga (+10–20 ms).
  * navigator.audioSession.type = 'ambient' låter beepen blandas med musik i stället för att pausa den.
  */
-const SPEC: Record<SoundId, { f: number; d: number }> = {
+const SPEC: Record<SoundId, { f: number; d: number; f2?: number; d2?: number }> = {
   tick: { f: 660, d: 0.12 },
   go: { f: 880, d: 0.35 },
   rest: { f: 520, d: 0.25 },
   warn: { f: 740, d: 0.25 },
   final: { f: 1100, d: 0.9 },
+  /** Stegbyte i rörlighetsflödet: tvåtonigt "ding-dong" uppåt, tydligt men inte skarpt */
+  step: { f: 784, d: 0.18, f2: 1175, d2: 0.32 },
 };
+
+/** Två toner efter varandra (med en kort paus emellan) som ett enda ljudklipp */
+export function twoToneSamples(f1: number, d1: number, f2: number, d2: number, rate = 22050): Int16Array {
+  const a = toneSamples(f1, d1, rate);
+  const gap = Math.floor(rate * 0.04);
+  const b = toneSamples(f2, d2, rate);
+  const out = new Int16Array(a.length + gap + b.length);
+  out.set(a, 0);
+  out.set(b, a.length + gap);
+  return out;
+}
 
 function b64(bytes: Uint8Array): string {
   let s = '';
@@ -80,7 +93,12 @@ export function applyAudioSession(type: AudioSessionType): string {
 function ensureElements(): void {
   if (Object.keys(tones).length) return;
   (Object.keys(SPEC) as SoundId[]).forEach((id) => {
-    const el = new Audio(wavDataUri(toneSamples(SPEC[id].f, SPEC[id].d), 22050));
+    const sp = SPEC[id];
+    const samples =
+      sp.f2 !== undefined && sp.d2 !== undefined
+        ? twoToneSamples(sp.f, sp.d, sp.f2, sp.d2)
+        : toneSamples(sp.f, sp.d);
+    const el = new Audio(wavDataUri(samples, 22050));
     el.preload = 'auto';
     el.setAttribute('playsinline', '');
     tones[id] = el;
@@ -152,7 +170,7 @@ export function playSound(id: SoundId): void {
 }
 
 export async function soundCheck(): Promise<void> {
-  const order: SoundId[] = ['tick', 'tick', 'tick', 'go', 'rest', 'warn', 'final'];
+  const order: SoundId[] = ['tick', 'tick', 'tick', 'go', 'rest', 'step', 'warn', 'final'];
   for (const id of order) {
     playSound(id);
     await new Promise((r) => setTimeout(r, id === 'final' ? 1000 : 600));
