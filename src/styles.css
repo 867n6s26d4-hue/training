@@ -399,3 +399,19 @@ p { margin: 0; }
 .d2-need-row.bad .d2-need-n { color: var(--danger); }
 .d2-need-row.bad .d2-need-bar b:not(.on) { background: color-mix(in srgb, var(--danger) 28%, var(--surface2)); }
 .d2-need-foot { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); font-weight: 500; }
+
+/* Passväljare: lika stora knappar, föreslaget pass i lime */
+.pk-list { display: flex; flex-direction: column; gap: 10px; }
+.pk-btn { appearance: none; cursor: pointer; display: flex; align-items: center; gap: 14px; width: 100%; height: 76px; padding: 0 18px 0 14px; border-radius: 24px; text-align: left; color: var(--text); background: linear-gradient(165deg, #15171a, #0b0c0e); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); font: inherit; }
+.pk-btn:active { transform: scale(0.985); }
+.pk-badge { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface2)); }
+.pk-badge b { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; }
+.pk-badge svg { width: 24px; height: 24px; }
+.pk-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pk-txt b { font-size: 17px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-txt small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.pk-go { flex: none; color: var(--muted); }
+.pk-btn.suggested { color: var(--accent-ink); background: linear-gradient(180deg, #d9ff55, var(--accent)); border-color: transparent; box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.pk-btn.suggested .pk-badge { color: var(--accent); background: #11140a; }
+.pk-btn.suggested .pk-txt small { color: rgba(17, 20, 10, 0.68); font-weight: 600; }
+.pk-btn.suggested .pk-go { color: var(--accent-ink); }
