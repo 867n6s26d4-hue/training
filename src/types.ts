@@ -154,6 +154,8 @@ export interface Settings {
   barWeight: number;
   plates: number[];
   leadInSec: number;
+  /** Coachröst i flödespassen (kräver att röstklippen är installerade) */
+  voice: boolean;
   /** Antal återstående deload-pass (0 = ingen deload pågår) */
   deloadRemaining: number;
   lastDeloadAt: number | null;
@@ -166,6 +168,7 @@ export const DEFAULT_SETTINGS: Settings = {
   barWeight: 20,
   plates: [25, 20, 15, 10, 5, 2.5, 1.25],
   leadInSec: 5,
+  voice: true,
   deloadRemaining: 0,
   lastDeloadAt: null,
   blockIndex: 0,

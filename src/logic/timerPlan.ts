@@ -1,9 +1,12 @@
 import type { FlowStep, HiitSpec } from '../types';
+import { MIDWAY, clipIds } from './voice';
 
-export type SoundId = 'tick' | 'go' | 'rest' | 'warn' | 'final' | 'step';
+export type SoundId = 'tick' | 'go' | 'rest' | 'warn' | 'final' | 'step' | 'none';
 export interface TimerEvent {
   at: number;
   sound: SoundId;
+  /** Röstklipp (id) som sägs i ordning ovanpå signalen. Används av flödespass. */
+  say?: string[];
 }
 export type SegmentKind = 'leadin' | 'work' | 'rest' | 'minute' | 'amrap' | 'fortime' | 'flow';
 export interface Segment {
@@ -251,6 +254,7 @@ export function buildFlowPlan(steps: FlowStep[], leadInSec = 5, transitionSec = 
   if (L > 0) {
     segments.push({ start: 0, end: L, kind: 'leadin', title: 'Gör dig redo', next: flat[0]?.title, pose: flat[0]?.pose, mirror: flat[0]?.mirror });
     events.push(...ticksBefore(L, 0));
+    if (flat[0]) events.push({ at: 0, sound: 'none', say: ['ready', 'first', ...clipIds(flat[0].title)] });
   }
   let t = L;
   flat.forEach((x, i) => {
@@ -266,7 +270,9 @@ export function buildFlowPlan(steps: FlowStep[], leadInSec = 5, transitionSec = 
         pose: x.pose,
         mirror: x.mirror,
       });
-      events.push({ at: t, sound: 'rest' });
+      const prev = flat[i - 1].title;
+      const secondSide = prev.endsWith(' · vänster') && x.title.endsWith(' · höger');
+      events.push({ at: t, sound: 'rest', say: secondSide ? ['switch-side'] : ['next', ...clipIds(x.title)] });
       t += transitionSec * 1000;
     }
     segments.push({
@@ -282,10 +288,11 @@ export function buildFlowPlan(steps: FlowStep[], leadInSec = 5, transitionSec = 
     });
     events.push({ at: t, sound: 'step' });
     // Kort pip när 5 s återstår, så man hinner förbereda bytet (hoppas över för mycket korta steg)
-    if (x.sec >= 10) events.push({ at: t + x.sec * 1000 - 5000, sound: 'tick' });
+    if (x.sec >= 10) events.push({ at: t + x.sec * 1000 - 5000, sound: 'tick', say: ['five'] });
+    if (x.sec >= 40) events.push({ at: t + (x.sec * 1000) / 2, sound: 'none', say: [MIDWAY[i % MIDWAY.length]] });
     t += x.sec * 1000;
   });
-  events.push({ at: t, sound: 'final' });
+  events.push({ at: t, sound: 'final', say: ['done'] });
   return { kind: 'flow', totalMs: t, events: sortEvents(events), segments };
 }
 

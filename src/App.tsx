@@ -18,12 +18,15 @@ import { useLive } from './hooks';
 import { stopSilent, unlockAudio } from './audio';
 import { allowScreenOff, keepScreenOn } from './wakelock';
 import { engine } from './timer';
+import { loadVoiceIndex, setVoiceEnabled } from './voice';
 import { Home } from './ui/Home';
 import { Pick } from './ui/Pick';
 import { History } from './ui/History';
 import { Settings } from './ui/Settings';
 import { Summary } from './ui/Summary';
 import { Workout } from './ui/Workout';
+
+void loadVoiceIndex();
 
 type Tab = 'home' | 'history' | 'settings';
 
@@ -72,6 +75,7 @@ export function App() {
 
   if (!settings || !done || !next) return <div class="screen muted">Laddar…</div>;
   const cfg = settings ?? DEFAULT_SETTINGS;
+  setVoiceEnabled(cfg.voice);
   const states: Record<string, ExerciseState | undefined> = {};
   (statesRows ?? []).forEach((r) => (states[r.exerciseId] = r));
 

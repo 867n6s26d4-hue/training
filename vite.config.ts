@@ -9,7 +9,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'favicon.png'],
       // Typsnittet ska finnas offline, annars byter hemskärmen utseende utan nät
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,mp3,json}'] },
       manifest: {
         name: 'Garagepasset',
         short_name: 'Garagepasset',

@@ -4,6 +4,8 @@ import { applyAudioSession, audioSessionSupported, silentPlaying, soundCheck, un
 import { exportAll, importAll, setSetting } from '../db';
 import { parsePlates } from '../logic/plates';
 import { parseNum } from '../format';
+import { loadVoiceIndex, speak, voiceClipCount } from '../voice';
+import { clipIds } from '../logic/voice';
 
 const SESSION_HELP: Record<AudioSessionType, string> = {
   ambient: 'Beepen blandas med din musik. Följer ringkontakten.',
@@ -17,8 +19,10 @@ export function Settings({ settings }: { settings: S }) {
   const [persisted, setPersisted] = useState<string>('okänt');
   const [platesText, setPlatesText] = useState(settings.plates.join(', ').replace(/\./g, ','));
   const [checking, setChecking] = useState(false);
+  const [clips, setClips] = useState(voiceClipCount());
 
   useEffect(() => {
+    void loadVoiceIndex().then(setClips);
     void (async () => {
       try {
         if (navigator.storage?.persisted) setPersisted((await navigator.storage.persisted()) ? 'ja' : 'nej');
@@ -106,6 +110,28 @@ export function Settings({ settings }: { settings: S }) {
         </div>
         <div class="muted small-text tnum">
           audioSession: {audioSessionSupported() ? 'stöds' : 'saknas'} · tyst loop: {silentPlaying() ? 'på' : 'av'}
+        </div>
+        <label class="field">
+          Coachröst i flödespassen
+          <select
+            value={settings.voice ? 'on' : 'off'}
+            onChange={(e) => void setSetting('voice', (e.currentTarget as HTMLSelectElement).value === 'on')}
+          >
+            <option value="on">På (ovanpå pip och signaler)</option>
+            <option value="off">Av</option>
+          </select>
+        </label>
+        <button
+          class="btn"
+          disabled={clips === 0}
+          onClick={() => {
+            void unlockAudio(settings.audioSession).then(() => speak(['ready', 'first', ...clipIds('Dead bug'), 'five']));
+          }}
+        >
+          Testa röst
+        </button>
+        <div class="muted small-text">
+          {clips > 0 ? `${clips} röstklipp installerade.` : 'Inga röstklipp installerade än. Rösten är av tills de är genererade.'}
         </div>
       </section>
 

@@ -22,6 +22,8 @@ export class TimerEngine {
   private finished = false;
   private token = 0;
   onFinish: (() => void) | null = null;
+  /** Röstklipp som ska sägas. En tom lista avbryter pågående tal. */
+  onSay: ((ids: string[]) => void) | null = null;
   /** Spelade signaler med avvikelse i ms, för diagnostik */
   lastDeviationMs: number | null = null;
 
@@ -60,6 +62,7 @@ export class TimerEngine {
     if (!this.running) return;
     this.pausedAt = this.now();
     this.clearScheduled();
+    this.onSay?.([]);
   }
 
   resume(): void {
@@ -73,6 +76,7 @@ export class TimerEngine {
     if (this.tickId) clearInterval(this.tickId);
     this.tickId = null;
     this.clearScheduled();
+    this.onSay?.([]);
     this.plan = null;
     this.pausedAt = null;
     this.finished = false;
@@ -103,7 +107,8 @@ export class TimerEngine {
           if (token !== this.token || this.pausedAt !== null) return;
           this.fired.add(i);
           this.lastDeviationMs = this.now() - wallDue;
-          this.play(ev.sound);
+          if (ev.sound !== 'none') this.play(ev.sound);
+          if (ev.say) this.onSay?.(ev.say);
         }, Math.max(0, until));
         this.scheduled.set(i, h);
       }

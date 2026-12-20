@@ -1,12 +1,14 @@
 import type { AudioSessionType } from './types';
 import type { SoundId } from './logic/timerPlan';
+import { primeVoice } from './voice';
 
 /**
  * Ljud via vanliga HTMLAudio-element. Fas 0-testerna på iPhone (Safari 26, hemskärmsapp) visade att
  * Web Audio tappar ljudklockan i hemskärmsläge, medan ljudelement var pålitliga (+10–20 ms).
  * navigator.audioSession.type = 'ambient' låter beepen blandas med musik i stället för att pausa den.
  */
-const SPEC: Record<SoundId, { f: number; d: number; f2?: number; d2?: number }> = {
+type ToneId = Exclude<SoundId, 'none'>;
+const SPEC: Record<ToneId, { f: number; d: number; f2?: number; d2?: number }> = {
   tick: { f: 660, d: 0.12 },
   go: { f: 880, d: 0.35 },
   rest: { f: 520, d: 0.25 },
@@ -92,7 +94,7 @@ export function applyAudioSession(type: AudioSessionType): string {
 
 function ensureElements(): void {
   if (Object.keys(tones).length) return;
-  (Object.keys(SPEC) as SoundId[]).forEach((id) => {
+  (Object.keys(SPEC) as ToneId[]).forEach((id) => {
     const sp = SPEC[id];
     const samples =
       sp.f2 !== undefined && sp.d2 !== undefined
@@ -114,6 +116,7 @@ function ensureElements(): void {
  */
 export async function unlockAudio(type: AudioSessionType): Promise<{ session: string; ok: boolean }> {
   const session = applyAudioSession(type);
+  primeVoice();
   ensureElements();
   let ok = true;
   if (!primed) {
@@ -170,7 +173,7 @@ export function playSound(id: SoundId): void {
 }
 
 export async function soundCheck(): Promise<void> {
-  const order: SoundId[] = ['tick', 'tick', 'tick', 'go', 'rest', 'step', 'warn', 'final'];
+  const order: ToneId[] = ['tick', 'tick', 'tick', 'go', 'rest', 'step', 'warn', 'final'];
   for (const id of order) {
     playSound(id);
     await new Promise((r) => setTimeout(r, id === 'final' ? 1000 : 600));

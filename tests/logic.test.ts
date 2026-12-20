@@ -1,3 +1,4 @@
+import manifestFile from '../scripts/voice-manifest.json';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { evaluateProgression, plannedReps, deloadSets, fmtKg } from '../src/logic/progression';
 import { platesPerSide, parsePlates } from '../src/logic/plates';
@@ -13,6 +14,8 @@ import {
   fmtClock,
 } from '../src/logic/timerPlan';
 import { TimerEngine } from '../src/logic/timerEngine';
+import { voiceManifest } from '../src/logic/voiceManifest';
+import { clipsForTitle } from '../src/logic/voice';
 import type { SoundId } from '../src/logic/timerPlan';
 import type { SetLog, StrengthItem } from '../src/types';
 import { DAYS, EXERCISES, hiitMinutes, hiitPool, hiitResultText, hiitTitleFor, restText, targetText } from '../src/data/program';
@@ -502,7 +505,7 @@ describe('extrapass: rörlighet', () => {
     ]);
     // Kort pip 5 s före varje stegbyte (och före slutet)
     expect(p.events.filter((e) => e.sound === 'tick' && e.at > 5000).map((e) => e.at)).toEqual([30000, 80000, 130000]);
-    expect(p.events.at(-1)).toEqual({ at: p.totalMs, sound: 'final' });
+    expect(p.events.at(-1)).toMatchObject({ at: p.totalMs, sound: 'final' });
     expect(stateAt(p, 38000).segment.title).toBe('B · vänster');
     expect(stateAt(p, 38000).segment.kind).toBe('rest');
     expect(stateAt(p, 45000).segment.kind).toBe('flow');
@@ -601,5 +604,39 @@ describe('startsidans statistik', () => {
     expect(isoWeek(mon)).toBe(51);
     expect(isoWeek(new Date(2026, 0, 1).getTime())).toBe(1);
     expect(monthCount([{ startedAt: mon }, { startedAt: mon - 20 * day }], mon)).toBe(1);
+  });
+});
+
+describe('coachröst', () => {
+  it('scripts/voice-manifest.json är i takt med koden', () => {
+    expect(manifestFile).toEqual(voiceManifest());
+  });
+  it('alla klipp som flödesplanerna ber om finns i manifestet', () => {
+    const have = new Set(voiceManifest().map((c) => c.id));
+    for (const spec of [...FLOWS, ...CORE_FLOWS]) {
+      if (spec.kind !== 'flow') continue;
+      const p = buildFlowPlan(spec.steps);
+      for (const e of p.events) for (const id of e.say ?? []) expect(have.has(id), `${spec.name}: ${id}`).toBe(true);
+    }
+  });
+  it('engelska övningsnamn sägs på engelska, svenska på svenska', () => {
+    expect(clipsForTitle('Liggande dead bug · set 1 av 2').map((c) => [c.text, c.lang])).toEqual([
+      ['Dead bug.', 'en'],
+      ['Set ett av två.', 'sv'],
+    ]);
+    expect(clipsForTitle('Sleeper stretch · vänster')[0]).toMatchObject({ lang: 'en', text: 'Sleeper stretch.' });
+    expect(clipsForTitle('Duva (liggande) · höger').map((c) => c.id)).toEqual(['n-duva-liggande', 'side-right']);
+  });
+  it('flödet säger nästa övning vid pausen, byt sida på andra sidan och halvvägs', () => {
+    const p = buildFlowPlan([
+      { name: 'Duva (liggande)', sec: 60, cue: '', perSide: true },
+      { name: 'Slutvila', sec: 30, cue: '' },
+    ]);
+    const says = p.events.filter((e) => e.say).map((e) => e.say);
+    expect(says[0]).toEqual(['ready', 'first', 'n-duva-liggande', 'side-left']);
+    expect(says).toContainEqual(['switch-side']);
+    expect(says).toContainEqual(['next', 'n-slutvila']);
+    expect(says).toContainEqual(['half']);
+    expect(says.at(-1)).toEqual(['done']);
   });
 });

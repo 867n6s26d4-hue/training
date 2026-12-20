@@ -1,0 +1,232 @@
+[
+ {
+  "id": "ready",
+  "text": "Gör dig redo.",
+  "lang": "sv"
+ },
+ {
+  "id": "first",
+  "text": "Först:",
+  "lang": "sv"
+ },
+ {
+  "id": "next",
+  "text": "Nästa:",
+  "lang": "sv"
+ },
+ {
+  "id": "five",
+  "text": "Fem sekunder.",
+  "lang": "sv"
+ },
+ {
+  "id": "half",
+  "text": "Halvvägs.",
+  "lang": "sv"
+ },
+ {
+  "id": "nice",
+  "text": "Bra jobbat.",
+  "lang": "sv"
+ },
+ {
+  "id": "hold",
+  "text": "Håll i.",
+  "lang": "sv"
+ },
+ {
+  "id": "strong",
+  "text": "Starkt.",
+  "lang": "sv"
+ },
+ {
+  "id": "done",
+  "text": "Bra jobbat. Passet är klart.",
+  "lang": "sv"
+ },
+ {
+  "id": "side-left",
+  "text": "Vänster sida.",
+  "lang": "sv"
+ },
+ {
+  "id": "side-right",
+  "text": "Höger sida.",
+  "lang": "sv"
+ },
+ {
+  "id": "switch-side",
+  "text": "Byt sida.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-barnets-position",
+  "text": "Barnets position.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-katt-ko",
+  "text": "Katt, ko.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-nedatvand-hund",
+  "text": "Nedåtvänd hund.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-varldens-basta-stretch",
+  "text": "Världens bästa stretch.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-lag-utfallsstallning",
+  "text": "Låg utfallsställning.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-duva-liggande",
+  "text": "Duva, liggande.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-nittio-nittio-hoftrotation",
+  "text": "Nittio nittio höftrotation.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-djup-hukstallning",
+  "text": "Djup hukställning.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-trad-genom-nalen",
+  "text": "Tråd genom nålen.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-kobra",
+  "text": "Kobra.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-hang-i-racket",
+  "text": "Häng i räcket.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-ryggliggande-vridning",
+  "text": "Ryggliggande vridning.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-slutvila",
+  "text": "Slutvila.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-hamstring-med-band",
+  "text": "Hamstring med band.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-fjarilsstretch",
+  "text": "Fjärilsstretch.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-ankelrorlighet-vid-vagg",
+  "text": "Ankelrörlighet vid vägg.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-glad-bebis",
+  "text": "Glad bebis.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-brostoppning-mot-vagg",
+  "text": "Bröstöppning mot vägg.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-axelcirklar-med-band",
+  "text": "Axelcirklar med band.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-barnets-position-sidostretch",
+  "text": "Barnets position, sidostretch.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-kohuvudsarmar",
+  "text": "Kohuvudsarmar.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-oppen-bok",
+  "text": "Öppen bok.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-sleeper-stretch-en",
+  "text": "Sleeper stretch.",
+  "lang": "en"
+ },
+ {
+  "id": "n-sfinxen",
+  "text": "Sfinxen.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-plankan",
+  "text": "Plankan.",
+  "lang": "sv"
+ },
+ {
+  "id": "set-1-2",
+  "text": "Set ett av två.",
+  "lang": "sv"
+ },
+ {
+  "id": "set-2-2",
+  "text": "Set två av två.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-diagonallyft",
+  "text": "Diagonallyft.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-hoftlyft-niva-2",
+  "text": "Höftlyft nivå 2.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-dead-bug-en",
+  "text": "Dead bug.",
+  "lang": "en"
+ },
+ {
+  "id": "n-pilates-simning-niva-3",
+  "text": "Pilates simning nivå 3.",
+  "lang": "sv"
+ },
+ {
+  "id": "set-1-3",
+  "text": "Set ett av tre.",
+  "lang": "sv"
+ },
+ {
+  "id": "set-2-3",
+  "text": "Set två av tre.",
+  "lang": "sv"
+ },
+ {
+  "id": "set-3-3",
+  "text": "Set tre av tre.",
+  "lang": "sv"
+ }
+]
