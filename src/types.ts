@@ -156,6 +156,8 @@ export interface Settings {
   leadInSec: number;
   /** Coachröst i flödespassen (kräver att röstklippen är installerade) */
   voice: boolean;
+  /** Streak och statistik räknar bara pass som startat efter detta (ms). 0 = allt. Historiken rörs inte. */
+  statsFrom: number;
   /** Antal återstående deload-pass (0 = ingen deload pågår) */
   deloadRemaining: number;
   lastDeloadAt: number | null;
@@ -169,6 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
   plates: [25, 20, 15, 10, 5, 2.5, 1.25],
   leadInSec: 5,
   voice: true,
+  statsFrom: 0,
   deloadRemaining: 0,
   lastDeloadAt: null,
   blockIndex: 0,

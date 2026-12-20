@@ -80,9 +80,11 @@ function NeedRow({ label, kind, need }: { label: string; kind: 'train' | 'mob'; 
 }
 
 /** Startsidan: översikt och statistik, med Träna som väg vidare till passväljaren */
-export function Home({ active, done, next, deloadSuggested, settings, onTrain, onResume, onDiscardActive, onSetDeload }: Props) {
+export function Home({ active, done: doneAll, next, deloadSuggested, settings, onTrain, onResume, onDiscardActive, onSetDeload }: Props) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const now = Date.now();
+  // Efter en nollställning räknas bara pass från och med den
+  const done = settings.statsFrom ? doneAll.filter((s) => s.startedAt >= settings.statsFrom) : doneAll;
   const stateRows = useLive(() => db.exerciseState.toArray(), []);
   const days = weekDays(done, now);
   const streak = streakWeeks(done, now);

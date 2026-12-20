@@ -19,6 +19,7 @@ export function Settings({ settings }: { settings: S }) {
   const [persisted, setPersisted] = useState<string>('okänt');
   const [platesText, setPlatesText] = useState(settings.plates.join(', ').replace(/\./g, ','));
   const [checking, setChecking] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [clips, setClips] = useState(voiceClipCount());
 
   useEffect(() => {
@@ -173,6 +174,46 @@ export function Settings({ settings }: { settings: S }) {
             }}
           />
         </label>
+      </section>
+
+      <h2 class="h2">Statistik</h2>
+      <section class="card">
+        <div class="muted small-text">
+          {settings.statsFrom
+            ? `Streak och antal pass räknas från ${new Date(settings.statsFrom).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' })}.`
+            : 'Streak och antal pass räknas från ditt första pass.'}{' '}
+          Vikter och historik rörs inte.
+        </div>
+        {confirmReset ? (
+          <div class="col gap">
+            <div class="small-text">Streak, antal pass, tid och lyft börjar om från noll. Det går att ångra genom att återställa räkningen.</div>
+            <div class="row gap">
+              <button
+                class="btn danger grow"
+                onClick={() => {
+                  void setSetting('statsFrom', Date.now());
+                  setConfirmReset(false);
+                }}
+              >
+                Nollställ
+              </button>
+              <button class="btn grow" onClick={() => setConfirmReset(false)}>
+                Avbryt
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div class="row gap">
+            <button class="btn grow" onClick={() => setConfirmReset(true)}>
+              Nollställ streak och pass
+            </button>
+            {settings.statsFrom > 0 && (
+              <button class="btn grow" onClick={() => void setSetting('statsFrom', 0)}>
+                Räkna allt igen
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       <h2 class="h2">Data</h2>
