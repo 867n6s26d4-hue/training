@@ -1,10 +1,10 @@
 import { useState } from 'preact/hooks';
 import type { Session, Settings } from '../types';
 import { getDay, getExercise } from '../data/program';
-import { isoWeek, monthCount, sessionMinutes, sessionVolume, weekDays, weekStreak, weeklyCounts } from '../logic/stats';
+import { monthCount, sessionMinutes, sessionVolume, weekDays, weekStreak, weeklyCounts } from '../logic/stats';
 import { useLive } from '../hooks';
 import { db } from '../db';
-import { Flame, GoalRing, HomeBg, WEEK_GOAL, WeekStrip } from './parts';
+import { GoalRing, WEEKDAYS, WEEK_GOAL } from './parts';
 import type { DayId } from '../types';
 
 interface Props {
@@ -50,6 +50,15 @@ function Tile({ label, v, u }: { label: string; v: string; u?: string }) {
   );
 }
 
+function BigFlame() {
+  return (
+    <svg class="d2-flame" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M12 2c1 3.500-1.500 5-3 7.200C7.600 11.300 7 12.700 7 14.500 7 17.500 9.200 20 12 20s5-2.500 5-5.500c0-1.800-.8-3.200-1.800-4.500-.3 1.400-1 2.200-2 2.500.6-3.800-.3-7.700-1.200-10.500z" />
+      <path fill="#bde633" d="M12 19c-1.700 0-3-1.300-3-3 0-1.400 1.200-2.400 2-3.500.3 1 .9 1.500 1.600 1.700.4-.8.4-1.600.2-2.400 1.200 1 2.200 2.400 2.200 4.200 0 1.700-1.300 3-3 3z" />
+    </svg>
+  );
+}
+
 /** Startsidan: översikt och statistik, med Träna som väg vidare till passväljaren */
 export function Home({ active, done, next, deloadSuggested, settings, onTrain, onResume, onDiscardActive, onSetDeload }: Props) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -63,8 +72,7 @@ export function Home({ active, done, next, deloadSuggested, settings, onTrain, o
   const weekMin = thisWeek.reduce((a, s) => a + sessionMinutes(s), 0);
   const weekVol = thisWeek.reduce((a, s) => a + sessionVolume(s), 0);
   const month = monthCount(done, now);
-  const weeks = weeklyCounts(done, now, 8);
-  const peak = Math.max(WEEK_GOAL, ...weeks.map((w) => w.count));
+  const weeks = weeklyCounts(done, now, 6);
   const recent = [...done].sort((a, b) => b.startedAt - a.startedAt).slice(0, 3);
   const dur = fmtDuration(weekMin);
   const vol = fmtVolume(weekVol);
@@ -83,45 +91,76 @@ export function Home({ active, done, next, deloadSuggested, settings, onTrain, o
 
   const nextDay = getDay(next);
   const remaining = Math.max(0, WEEK_GOAL - weekMain);
-  const headline = active
-    ? 'Du har ett pass igång'
+  const pct = Math.round((Math.min(weekMain, WEEK_GOAL) / WEEK_GOAL) * 100);
+  const hour = new Date(now).getHours();
+  const greeting = hour < 10 ? 'God morgon' : hour < 18 ? 'God dag' : 'God kväll';
+  const note = active
+    ? 'Du har ett pass igång.'
     : remaining === 0
-      ? 'Veckomålet är nått'
-      : remaining === 1
-        ? 'Ett pass kvar den här veckan'
-        : `${remaining} pass kvar den här veckan`;
+      ? 'Veckomålet är nått. Starkt jobbat.'
+      : weekMain > 0
+        ? `${remaining} ${remaining === 1 ? 'pass' : 'pass'} kvar till veckomålet.`
+        : streak > 0
+          ? 'Gör ett pass den här veckan för att hålla din streak.'
+          : 'Gör ett pass för att starta en streak.';
 
   return (
-    <div class="screen home">
-      <HomeBg />
-      <header class="h-top">
-        <div>
-          <div class="h-date">{cap(dateFmt.format(now))}</div>
-          <div class="h-brand">Garagepasset</div>
-        </div>
-        {streak > 0 && (
-          <span class="h-streak">
-            <Flame />
-            {streak === 1 ? '1 vecka i rad' : `${streak} veckor i rad`}
-          </span>
-        )}
-      </header>
-
-      <section class="d-hero">
-        <div class="d-hero-top">
-          <GoalRing count={weekMain} />
-          <div class="d-hero-txt">
-            <h1>{headline}</h1>
-            <p>{active ? getDay(active.dayId).title : `Föreslaget: ${nextDay.title}`}</p>
+    <div class="screen home d2">
+      <header class="d2-head">
+        <div class="d2-top">
+          <div>
+            <h1>{greeting}</h1>
+            <div class="d2-date">{cap(dateFmt.format(now))}</div>
           </div>
         </div>
-        <WeekStrip days={days} />
-        <button class="h-cta" onClick={() => (active ? onResume() : onTrain())}>
-          <span>{active ? 'Fortsätt passet' : 'Träna'}</span>
-          <span class="h-cta-go" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+        <div class="d2-streak">
+          <BigFlame />
+          <div class="d2-streak-txt">
+            <span>Din streak</span>
+            <b>
+              {streak} {streak === 1 ? 'vecka' : 'veckor'}
+            </b>
+          </div>
+          <div class="d2-dots" role="img" aria-label={`Veckans pass: ${days.map((d) => d.dayIds.length).join(', ')}`}>
+            {days.map((d, i) => (
+              <div key={i} class={'d2-day' + (d.today ? ' today' : '')}>
+                <i class={d.dayIds.length ? (d.dayIds.length > 1 ? 'on two' : 'on') : ''}>{d.dayIds.length > 1 ? d.dayIds.length : ''}</i>
+                <span>{WEEKDAYS[i]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p class="d2-note">{note}</p>
+        <div class="d2-prog" aria-hidden="true">
+          <div>
+            <i style={{ width: `${pct}%` }} />
+          </div>
+          <span class="tnum">{pct}%</span>
+        </div>
+      </header>
+
+      <div class="d2-sheet">
+        <button class={'d2-train' + (active ? ' live' : '')} onClick={() => (active ? onResume() : onTrain())}>
+          <svg class="d2-train-art" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+            <circle cx="100" cy="100" r="96" stroke="rgba(198,241,53,0.20)" stroke-width="1.5" />
+            <circle cx="100" cy="100" r="78" stroke="rgba(198,241,53,0.16)" />
+            <circle cx="100" cy="100" r="60" stroke="rgba(198,241,53,0.13)" />
+            <circle cx="100" cy="100" r="42" stroke="rgba(198,241,53,0.10)" />
+          </svg>
+          <span class="d2-train-go" aria-hidden="true">
+            {active ? (
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.500 4.640A1 1 0 0 0 8 5.500z" />
+              </svg>
+            ) : (
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.500 12h19M5.500 7v10M8.500 9v6M15.500 9v6M18.500 7v10" />
+              </svg>
+            )}
+          </span>
+          <span class="d2-train-txt">
+            <b>{active ? 'Fortsätt passet' : 'Träna'}</b>
+            <small>{active ? getDay(active.dayId).title : `Välj pass. Föreslaget: ${nextDay.title}`}</small>
           </span>
         </button>
         {active &&
@@ -139,7 +178,6 @@ export function Home({ active, done, next, deloadSuggested, settings, onTrain, o
               Släng pågående pass
             </button>
           ))}
-      </section>
 
       {!active && deloadSuggested && (
         <section class="callout warn">
@@ -158,26 +196,30 @@ export function Home({ active, done, next, deloadSuggested, settings, onTrain, o
         </section>
       )}
 
+      <section class="d2-pair" aria-label="Veckomål och resultat">
+        <div class="d2-card lime">
+          <h2>Veckomål</h2>
+          <p>
+            {Math.min(weekMain, WEEK_GOAL)}/{WEEK_GOAL} pass
+          </p>
+          <GoalRing count={weekMain} />
+        </div>
+        <div class="d2-card dark">
+          <h2>Resultat</h2>
+          <p>Senaste 6 veckorna</p>
+          <div class="d2-grid" role="img" aria-label={`Pass per vecka: ${weeks.map((w) => w.count).join(', ')}`}>
+            {weeks.map((w) => (
+              <i key={w.start} class={w.count >= WEEK_GOAL ? 'full' : w.count > 0 ? 'some' : ''} title={`${w.count} pass`} />
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section class="d-tiles" aria-label="Statistik">
         <Tile label="Pass totalt" v={String(done.length)} />
         <Tile label="Den här månaden" v={String(month)} u="pass" />
         <Tile label="Tid i veckan" v={dur.v} u={dur.u} />
         <Tile label="Lyft i veckan" v={vol.v} u={vol.u} />
-      </section>
-
-      <section class="d-card" aria-label="Pass per vecka, senaste åtta veckorna">
-        <h2>Pass per vecka</h2>
-        <div class="d-bars">
-          {weeks.map((w, i) => (
-            <div class={'d-bar' + (i === weeks.length - 1 ? ' now' : '')} key={w.start}>
-              <span class="d-bar-n tnum">{w.count > 0 ? w.count : ''}</span>
-              <div class="d-bar-track">
-                <i style={{ height: `${(w.count / peak) * 100}%` }} />
-              </div>
-              <span class="d-bar-w tnum">v{isoWeek(w.start)}</span>
-            </div>
-          ))}
-        </div>
       </section>
 
       {recent.length > 0 && (
@@ -211,6 +253,7 @@ export function Home({ active, done, next, deloadSuggested, settings, onTrain, o
           </ul>
         </section>
       )}
+      </div>
     </div>
   );
 }
