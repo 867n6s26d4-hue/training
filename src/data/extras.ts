@@ -141,7 +141,58 @@ export const EXTRA_EXERCISES: Record<string, ExerciseDef> = {
     note: 'Häng i räcket, lyft raka ben mot stången, kontrollerat ner',
     kind: 'bodyweight',
   },
+  // Dagligt bålpass (K): fasta övningar, utförande enligt videorna i PhysiApp
+  kplank: {
+    id: 'kplank',
+    name: 'Plankan',
+    note: 'Håll 1 minut per set. Utförande enligt PhysiApp',
+    kind: 'bodyweight',
+    unit: 'sek',
+  },
+  kdiag: {
+    id: 'kdiag',
+    name: 'Diagonallyft',
+    note: 'Utförande enligt PhysiApp',
+    kind: 'bodyweight',
+  },
+  khip: {
+    id: 'khip',
+    name: 'Höftlyft nivå 2',
+    note: 'Utförande enligt PhysiApp',
+    kind: 'bodyweight',
+  },
+  kdeadbug: {
+    id: 'kdeadbug',
+    name: 'Liggande dead bug',
+    note: 'Utförande enligt PhysiApp',
+    kind: 'bodyweight',
+  },
+  kswim: {
+    id: 'kswim',
+    name: 'Pilates simning nivå 3',
+    note: 'Utförande enligt PhysiApp',
+    kind: 'bodyweight',
+  },
 };
+
+const fixed = { kind: 'fixed' } as const;
+const fixedItem = (exerciseId: string, sets: number, repsPerSet: number): StrengthItem => ({
+  exerciseId,
+  sets,
+  repsMin: repsPerSet,
+  repsMax: repsPerSet,
+  restSec: 0,
+  progression: fixed,
+});
+
+/** K: dagligt bålpass. Fem fasta övningar i ordning, med set och reps exakt som föreskrivet. Ingen rotation eller progression. */
+export const DAILY_CORE_SLOTS: SlotDef[] = [
+  { slot: 'k1', role: 'main', options: [fixedItem('kplank', 2, 60)] },
+  { slot: 'k2', role: 'main', options: [fixedItem('kdiag', 2, 15)] },
+  { slot: 'k3', role: 'main', options: [fixedItem('khip', 2, 10)] },
+  { slot: 'k4', role: 'main', options: [fixedItem('kdeadbug', 2, 10)] },
+  { slot: 'k5', role: 'main', options: [fixedItem('kswim', 3, 10)] },
+];
 
 /** S: tre par där en axelövning och en coreövning körs som superset */
 export const SHOULDER_CORE_SLOTS: SlotDef[] = [

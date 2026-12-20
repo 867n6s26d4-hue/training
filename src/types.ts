@@ -1,5 +1,5 @@
 /** A, B och C är rotationen. M (rörlighet) och S (axlar + core) är extrapass utanför den. */
-export type DayId = 'A' | 'B' | 'C' | 'M' | 'S' | 'L';
+export type DayId = 'A' | 'B' | 'C' | 'M' | 'S' | 'L' | 'K';
 export type ExerciseKind = 'barbell' | 'dumbbell' | 'bodyweight' | 'weighted-bodyweight';
 
 export interface ExerciseDef {
@@ -13,7 +13,8 @@ export interface ExerciseDef {
   unit?: 'sek';
 }
 
-export type Progression = { kind: 'weight'; inc: number } | { kind: 'reps' };
+/** `fixed`: föreskrivna set och reps som inte ska ändras av appen (ingen progression eller förslag) */
+export type Progression = { kind: 'weight'; inc: number } | { kind: 'reps' } | { kind: 'fixed' };
 
 export interface StrengthItem {
   exerciseId: string;

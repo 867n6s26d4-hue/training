@@ -1,5 +1,5 @@
 import { METCONS } from './metcons';
-import { EXTRA_EXERCISES, FLOWS, SHOULDER_CORE_PAIRS, SHOULDER_CORE_SLOTS } from './extras';
+import { DAILY_CORE_SLOTS, EXTRA_EXERCISES, FLOWS, SHOULDER_CORE_PAIRS, SHOULDER_CORE_SLOTS } from './extras';
 import { LIFT_EXERCISES, LIFT_PAIRS, LIFT_SLOTS } from './lifting';
 import { flowSeconds } from '../logic/timerPlan';
 import type { DayDef, DayId, ExerciseDef, HiitSpec, SlotDef, StrengthItem } from '../types';
@@ -193,6 +193,17 @@ export const EXTRA_DAYS: DayDef[] = [
     superset: LIFT_PAIRS,
     finisher: 'none',
     strengthMin: 40,
+  },
+  {
+    id: 'K',
+    name: 'Dagligt bål',
+    extra: true,
+    title: 'Dagligt bålpass',
+    focus: 'Fem bålövningar med fasta set och reps',
+    warmup: '',
+    slots: DAILY_CORE_SLOTS,
+    finisher: 'none',
+    strengthMin: 10,
   },
 ];
 

@@ -180,7 +180,7 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
                 </div>
                 <div class="ex-target">
                   <div class="tnum">{targetText(ex.sets.length, item.repsMin, item.repsMax, session.deload ? undefined : item.targetLabel, def.unit)}</div>
-                  {!badge && <div class="muted small-text">vila {restText(item.restSec)}</div>}
+                  {!badge && item.restSec > 0 && <div class="muted small-text">vila {restText(item.restSec)}</div>}
                 </div>
               </div>
               {item.role === 'accessory' && !ex.sets.some((x) => x.done) && (

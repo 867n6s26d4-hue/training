@@ -519,3 +519,37 @@ describe('extrapass: tyngdlyftning', () => {
     expect(estimateMinutes(L)).toBeLessThanOrEqual(50);
   });
 });
+
+describe('extrapass: dagligt bålpass', () => {
+  const K = EXTRA_DAYS.find((d) => d.id === 'K')!;
+  it('har fem övningar med exakt föreskrivna set och reps, utan HIIT eller vila', () => {
+    expect(K.extra).toBe(true);
+    expect(K.finisher).toBe('none');
+    expect(hiitPool('K')).toEqual([]);
+    const plan = K.slots.map((sl) => {
+      expect(sl.options).toHaveLength(1);
+      const o = sl.options[0];
+      expect(EXERCISES[o.exerciseId], o.exerciseId).toBeDefined();
+      expect(o.repsMin).toBe(o.repsMax);
+      expect(o.restSec).toBe(0);
+      return [EXERCISES[o.exerciseId].name, o.sets, o.repsMax];
+    });
+    expect(plan).toEqual([
+      ['Plankan', 2, 60],
+      ['Diagonallyft', 2, 15],
+      ['Höftlyft nivå 2', 2, 10],
+      ['Liggande dead bug', 2, 10],
+      ['Pilates simning nivå 3', 3, 10],
+    ]);
+    expect(EXERCISES[K.slots[0].options[0].exerciseId].unit).toBe('sek');
+  });
+  it('appen föreslår aldrig ändrad dos för föreskrivna övningar', () => {
+    for (const sl of K.slots) {
+      const it = sl.options[0];
+      const sets = Array.from({ length: it.sets }, () => ({ weight: null, reps: it.repsMax + 5, done: true }));
+      const r = evaluateProgression(it, undefined, sets);
+      expect(r.change.reason).toBe('hold');
+      expect(r.change.harder).toBeUndefined();
+    }
+  });
+});
