@@ -592,19 +592,32 @@ describe('extrapass: dagligt bålpass', () => {
     if (spec.kind !== 'flow') throw new Error('flöde väntat');
     const steps = expandFlow(spec.steps);
     expect(steps.map((x) => [x.title, x.sec])).toEqual([
+      // varv 1
       ['Plankan · set 1 av 2', 60],
-      ['Plankan · set 2 av 2', 60],
       ['Diagonallyft · set 1 av 2', 45],
-      ['Diagonallyft · set 2 av 2', 45],
-      ['Höftlyft nivå 2 · set 1 av 2', 40],
-      ['Höftlyft nivå 2 · set 2 av 2', 40],
-      ['Liggande dead bug · set 1 av 2', 40],
-      ['Liggande dead bug · set 2 av 2', 40],
       ['Pilates simning nivå 3 · set 1 av 3', 40],
+      ['Höftlyft nivå 2 · set 1 av 2', 40],
+      ['Liggande dead bug · set 1 av 2', 40],
+      // varv 2
+      ['Plankan · set 2 av 2', 60],
+      ['Diagonallyft · set 2 av 2', 45],
       ['Pilates simning nivå 3 · set 2 av 3', 40],
+      ['Höftlyft nivå 2 · set 2 av 2', 40],
+      ['Liggande dead bug · set 2 av 2', 40],
+      // varv 3, bara simning
       ['Pilates simning nivå 3 · set 3 av 3', 40],
     ]);
     for (const x of steps) expect(x.cue.length).toBeGreaterThan(10);
+  });
+  it('samma övning kommer aldrig två gånger i rad, och alla övningar tas innan en upprepas', () => {
+    if (spec.kind !== 'flow') throw new Error('flöde väntat');
+    const names = expandFlow(spec.steps).map((x) => x.title.split(' · ')[0]);
+    names.forEach((n, i) => {
+      if (i > 0) expect(n, `steg ${i + 1}`).not.toBe(names[i - 1]);
+    });
+    // inom ett varv (fem steg i taget) är alla övningar olika
+    expect(new Set(names.slice(0, 5)).size).toBe(5);
+    expect(new Set(names.slice(5, 10)).size).toBe(5);
   });
   it('tar ca 9 min inklusive 5 s paus mellan seten', () => {
     if (spec.kind !== 'flow') throw new Error('flöde väntat');

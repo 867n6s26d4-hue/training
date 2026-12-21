@@ -190,13 +190,18 @@
   "lang": "sv"
  },
  {
-  "id": "set-2-2",
-  "text": "Set två av två.",
+  "id": "n-diagonallyft",
+  "text": "Diagonallyft.",
   "lang": "sv"
  },
  {
-  "id": "n-diagonallyft",
-  "text": "Diagonallyft.",
+  "id": "n-pilates-simning-niva-3",
+  "text": "Pilates simning nivå 3.",
+  "lang": "sv"
+ },
+ {
+  "id": "set-1-3",
+  "text": "Set ett av tre.",
   "lang": "sv"
  },
  {
@@ -210,13 +215,8 @@
   "lang": "en"
  },
  {
-  "id": "n-pilates-simning-niva-3",
-  "text": "Pilates simning nivå 3.",
-  "lang": "sv"
- },
- {
-  "id": "set-1-3",
-  "text": "Set ett av tre.",
+  "id": "set-2-2",
+  "text": "Set två av två.",
   "lang": "sv"
  },
  {

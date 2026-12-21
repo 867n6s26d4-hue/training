@@ -248,15 +248,32 @@ export const FLOWS: HiitSpec[] = [
  * plankan är föreskriven (1 min), de övriga är ca 3–4 s per rep (diagonallyft 15 reps, höftlyft 10,
  * dead bug 10 och simning 10). Justera `sec` om det går snabbare eller långsammare. Utförande enligt PhysiApp.
  */
-const sets = (name: string, n: number, sec: number, cue: string): FlowStep[] =>
-  Array.from({ length: n }, (_, i) => step(`${name} · set ${i + 1} av ${n}`, sec, cue));
+interface CoreEx {
+  name: string;
+  sets: number;
+  sec: number;
+  cue: string;
+}
+
+/**
+ * Varvordning: ett varv består av alla övningar som har set kvar, i samma ordning, och man kommer aldrig
+ * tillbaka till samma övning direkt. Övningen med flest set (simning, tre set) står därför mitt i varvet,
+ * så att det sista extravarvet med bara den börjar efter en annan övning.
+ */
+function rounds(exercises: CoreEx[]): FlowStep[] {
+  const out: FlowStep[] = [];
+  const most = Math.max(...exercises.map((e) => e.sets));
+  for (let r = 0; r < most; r++)
+    for (const e of exercises) if (e.sets > r) out.push(step(`${e.name} · set ${r + 1} av ${e.sets}`, e.sec, e.cue));
+  return out;
+}
 
 export const CORE_FLOWS: HiitSpec[] = [
-  flow('Dagligt bålpass', 'Fem bålövningar på tid. Gå aldrig in i smärta.', [
-    ...sets('Plankan', 2, 60, 'Håll 1 minut. Utförande enligt PhysiApp.'),
-    ...sets('Diagonallyft', 2, 45, '15 reps, växla sida för varje rep, lugnt tempo. Utförande enligt PhysiApp.'),
-    ...sets('Höftlyft nivå 2', 2, 40, '10 reps i lugnt tempo. Utförande enligt PhysiApp.'),
-    ...sets('Liggande dead bug', 2, 40, '10 reps, växla sida för varje rep, lugnt tempo. Utförande enligt PhysiApp.'),
-    ...sets('Pilates simning nivå 3', 3, 40, '10 reps i lugnt tempo. Utförande enligt PhysiApp.'),
-  ]),
+  flow('Dagligt bålpass', 'Fem bålövningar på tid, varv för varv. Gå aldrig in i smärta.', rounds([
+    { name: 'Plankan', sets: 2, sec: 60, cue: 'Håll 1 minut. Utförande enligt PhysiApp.' },
+    { name: 'Diagonallyft', sets: 2, sec: 45, cue: '15 reps, växla sida för varje rep, lugnt tempo. Utförande enligt PhysiApp.' },
+    { name: 'Pilates simning nivå 3', sets: 3, sec: 40, cue: '10 reps i lugnt tempo. Utförande enligt PhysiApp.' },
+    { name: 'Höftlyft nivå 2', sets: 2, sec: 40, cue: '10 reps i lugnt tempo. Utförande enligt PhysiApp.' },
+    { name: 'Liggande dead bug', sets: 2, sec: 40, cue: '10 reps, växla sida för varje rep, lugnt tempo. Utförande enligt PhysiApp.' },
+  ])),
 ];
