@@ -62,6 +62,19 @@ export function streakWeeks(sessions: { startedAt: number; dayId: string }[], no
   return n;
 }
 
+/**
+ * Antal klarade veckor av de `n` senaste (standard 3), för flamman på startsidan.
+ * Fönstret slutar vid innevarande vecka när den är klar, annars vid förra veckan,
+ * så en pågående vecka sänker aldrig flamman.
+ */
+export function recentWeeksDone(sessions: { startedAt: number; dayId: string }[], now: number, n = 3): number {
+  let w = weekStart(now);
+  if (!weekComplete(weekCounts(sessions, w))) w = addDays(w, -7);
+  let k = 0;
+  for (let i = 0; i < n; i++) if (weekComplete(weekCounts(sessions, addDays(w, -7 * i)))) k++;
+  return k;
+}
+
 export interface StreakNeed {
   done: number;
   goal: number;

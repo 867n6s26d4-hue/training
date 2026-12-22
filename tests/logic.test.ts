@@ -296,7 +296,7 @@ describe('passlängd', () => {
   });
 });
 
-import { weekStart, streakWeeks, streakStatus, weekDays, sessionMinutes, sessionVolume, weeklyCounts, isoWeek, monthCount } from '../src/logic/stats';
+import { weekStart, streakWeeks, recentWeeksDone, streakStatus, weekDays, sessionMinutes, sessionVolume, weeklyCounts, isoWeek, monthCount } from '../src/logic/stats';
 import { describeItem } from '../src/logic/preview';
 import type { PlanItem } from '../src/types';
 
@@ -626,6 +626,31 @@ describe('extrapass: dagligt bålpass', () => {
     const plan = buildFlowPlan(spec.steps);
     expect(plan.totalMs).toBe(5000 + 540 * 1000);
     expect(plan.segments.filter((x) => x.kind === 'rest')).toHaveLength(10);
+  });
+});
+
+describe('flamman: klarade veckor av de tre senaste', () => {
+  const mon = new Date(2026, 11, 21, 10).getTime(); // måndag v.52
+  const day = 86400000;
+  const fullWeek = (start: number) => [0, 1, 2].map((i) => ({ startedAt: start + i * day, dayId: 'A' })).concat([3, 4, 5].map((i) => ({ startedAt: start + i * day, dayId: 'M' })));
+  it('räknar 0–3 klarade veckor', () => {
+    expect(recentWeeksDone([], mon + day)).toBe(0);
+    const w1 = fullWeek(mon - 7 * day);
+    expect(recentWeeksDone(w1, mon + day)).toBe(1);
+    const w2 = [...w1, ...fullWeek(mon - 14 * day)];
+    expect(recentWeeksDone(w2, mon + day)).toBe(2);
+    const w3 = [...w2, ...fullWeek(mon - 21 * day)];
+    expect(recentWeeksDone(w3, mon + day)).toBe(3);
+  });
+  it('innevarande vecka räknas först när den är klar, och en pågående vecka sänker inget', () => {
+    const past = [...fullWeek(mon - 7 * day), ...fullWeek(mon - 14 * day), ...fullWeek(mon - 21 * day)];
+    expect(recentWeeksDone(past, mon + day)).toBe(3);
+    // pågående vecka med ett pass ändrar ingenting
+    expect(recentWeeksDone([...past, { startedAt: mon, dayId: 'A' }], mon + day)).toBe(3);
+    // klar innevarande vecka tränger ut den äldsta: fortfarande 3
+    expect(recentWeeksDone([...past, ...fullWeek(mon)], mon + 5 * day)).toBe(3);
+    // luckor räknas inte: bara äldsta + innevarande klara
+    expect(recentWeeksDone([...fullWeek(mon - 14 * day), ...fullWeek(mon)], mon + 5 * day)).toBe(2);
   });
 });
 

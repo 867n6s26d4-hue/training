@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Session, Settings } from '../types';
 import { getDay, getExercise } from '../data/program';
-import { STREAK_MOBILITY_GOAL, STREAK_TRAIN_GOAL, monthCount, sessionMinutes, sessionVolume, streakStatus, streakWeeks, weekComplete, weekCounts, weekDays } from '../logic/stats';
+import { STREAK_MOBILITY_GOAL, STREAK_TRAIN_GOAL, monthCount, recentWeeksDone, sessionMinutes, sessionVolume, streakStatus, streakWeeks, weekComplete, weekCounts, weekDays } from '../logic/stats';
 import { useLive } from '../hooks';
 import { db } from '../db';
 import { GoalRing, WEEKDAYS } from './parts';
@@ -50,11 +50,34 @@ function Tile({ label, v, u }: { label: string; v: string; u?: string }) {
   );
 }
 
-function BigFlame() {
+const FLAME_BODY = 'M12 2c1 3.500-1.500 5-3 7.200C7.600 11.300 7 12.700 7 14.500 7 17.500 9.200 20 12 20s5-2.500 5-5.500c0-1.800-.8-3.200-1.800-4.500-.3 1.400-1 2.200-2 2.500.6-3.800-.3-7.700-1.200-10.500z';
+const FLAME_CORE = 'M12 19c-1.700 0-3-1.300-3-3 0-1.400 1.200-2.400 2-3.500.3 1 .9 1.500 1.600 1.700.4-.8.4-1.600.2-2.400 1.200 1 2.200 2.400 2.200 4.200 0 1.700-1.300 3-3 3z';
+
+/** Flamman fylls underifrån i eldfärg: en tredjedel per klarad vecka av de tre senaste */
+function BigFlame({ weeks }: { weeks: number }) {
+  const k = Math.max(0, Math.min(3, weeks));
+  const y = 20 - (18 * k) / 3; // flamman sträcker sig från y=2 till y=20
   return (
-    <svg class="d2-flame" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M12 2c1 3.500-1.500 5-3 7.200C7.600 11.300 7 12.700 7 14.500 7 17.500 9.200 20 12 20s5-2.500 5-5.500c0-1.800-.8-3.200-1.800-4.500-.3 1.400-1 2.200-2 2.500.6-3.800-.3-7.700-1.200-10.500z" />
-      <path fill="#bde633" d="M12 19c-1.700 0-3-1.300-3-3 0-1.400 1.200-2.400 2-3.500.3 1 .9 1.500 1.600 1.700.4-.8.4-1.600.2-2.400 1.200 1 2.200 2.400 2.200 4.200 0 1.700-1.300 3-3 3z" />
+    <svg class="d2-flame" viewBox="0 0 24 24" role="img" aria-label={`${k} av de 3 senaste veckorna klarade`}>
+      <defs>
+        <linearGradient id="flame-fire" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#ff3d1f" />
+          <stop offset="0.55" stop-color="#ff7a14" />
+          <stop offset="1" stop-color="#ffc21a" />
+        </linearGradient>
+        <clipPath id="flame-fill">
+          <rect x="0" y={y} width="24" height={24 - y} />
+        </clipPath>
+      </defs>
+      <path d={FLAME_BODY} fill="rgba(16,21,10,0.2)" />
+      <path d={FLAME_CORE} fill="rgba(16,21,10,0.12)" />
+      {k > 0 && (
+        <g clip-path="url(#flame-fill)">
+          <path d={FLAME_BODY} fill="url(#flame-fire)" />
+          <path d={FLAME_CORE} fill="#ffe27a" />
+        </g>
+      )}
+      <path d={FLAME_BODY} fill="none" stroke="rgba(16,21,10,0.55)" stroke-width="0.6" stroke-linejoin="round" />
     </svg>
   );
 }
@@ -88,6 +111,7 @@ export function Home({ active, done: doneAll, next, deloadSuggested, settings, o
   const stateRows = useLive(() => db.exerciseState.toArray(), []);
   const days = weekDays(done, now);
   const streak = streakWeeks(done, now);
+  const flameWeeks = recentWeeksDone(done, now, 3);
   const st = streakStatus(done, now);
   const ws = days[0].start;
   const thisWeek = done.filter((s) => s.startedAt >= ws);
@@ -141,7 +165,7 @@ export function Home({ active, done: doneAll, next, deloadSuggested, settings, o
           </div>
         </div>
         <div class="d2-streak">
-          <BigFlame />
+          <BigFlame weeks={flameWeeks} />
           <div class="d2-streak-txt">
             <span>Din streak</span>
             <b>
