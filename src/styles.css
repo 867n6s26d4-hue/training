@@ -17,6 +17,10 @@
   --danger: #ff6b5e;
   --danger-ink: #1b0705;
   --focus: #c6f135;
+  /* Andra accent: elektrisk kobolt, för rörlighet och som motvikt till limen */
+  --blue: #2b59ff;
+  --blue-hi: #5f86ff;
+  --blue-lo: #1535c4;
   /* Vilofält under passet */
   --rest-bg: #3a1d12;
   --rest-line: #c2502a;
@@ -204,7 +208,7 @@ p { margin: 0; }
   background:
     radial-gradient(80% 38% at 88% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 72%),
     radial-gradient(55% 22% at 8% 46%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 75%),
-    radial-gradient(60% 30% at 0% 100%, rgba(70, 110, 255, 0.14), transparent 70%),
+    radial-gradient(70% 34% at 0% 100%, rgba(43, 89, 255, 0.3), transparent 70%),
     radial-gradient(90% 40% at 50% 55%, rgba(255, 255, 255, 0.025), transparent 70%),
     linear-gradient(180deg, #121418 0%, #0b0c0e 60%, #08090a 100%); }
 .h-bg::before { content: ''; position: absolute; inset: 0;
@@ -299,6 +303,7 @@ p { margin: 0; }
 .d-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .d-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 14px 12px; border-radius: 22px; background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
 .d-tile-l { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.d-tiles .d-tile:nth-child(n+3) { background: linear-gradient(165deg, rgba(43, 89, 255, 0.2), var(--surface) 70%); border-color: rgba(95, 134, 255, 0.22); }
 .d-tile b { font-family: var(--display); font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: -0.005em; }
 .d-tile small { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 5px; letter-spacing: 0; }
 .d-card { padding: 14px 16px 14px; border-radius: 24px; background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
@@ -325,9 +330,9 @@ p { margin: 0; }
 
 /* Startsida v2: ljus lime-header, mörkt ark med Träna-kort och tiles */
 .screen.home.d2 { padding: 0 0 calc(104px + var(--sab)); gap: 0; max-width: 560px; }
-.d2-head { position: relative; margin-top: calc(-1 * var(--sat)); padding: calc(var(--sat) + 22px) 20px 54px; color: #10150a; background: linear-gradient(158deg, #dcfa6b 0%, #bde633 46%, #98c61a 100%); overflow: hidden; }
+.d2-head { position: relative; margin-top: calc(-1 * var(--sat)); padding: calc(var(--sat) + 22px) 20px 54px; color: #10150a; background: radial-gradient(62% 52% at 104% 30%, var(--blue) 0%, rgba(43, 89, 255, 0.7) 30%, rgba(43, 89, 255, 0.18) 58%, transparent 76%), linear-gradient(158deg, #dcfa6b 0%, #bde633 46%, #98c61a 100%); overflow: hidden; }
 .d2-head::before { content: ''; position: absolute; inset: 0 0 auto 0; height: calc(var(--sat) + 36px); background: linear-gradient(180deg, rgba(24, 36, 2, 0.5), transparent); pointer-events: none; }
-.d2-head::after { content: ''; position: absolute; right: -70px; top: 40px; width: 260px; height: 260px; border-radius: 50%; border: 1.5px solid rgba(16, 21, 10, 0.1); box-shadow: 0 0 0 28px rgba(255, 255, 255, 0.05), 0 0 0 56px rgba(16, 21, 10, 0.03); pointer-events: none; }
+.d2-head::after { content: ''; position: absolute; right: -70px; top: 40px; width: 260px; height: 260px; border-radius: 50%; border: 1.5px solid rgba(43, 89, 255, 0.38); box-shadow: 0 0 0 28px rgba(43, 89, 255, 0.09), 0 0 0 56px rgba(43, 89, 255, 0.05); pointer-events: none; }
 .d2-head > * { position: relative; z-index: 1; }
 .d2-top h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: 0; color: #10150a; }
 .d2-date { font-size: 14px; font-weight: 600; color: rgba(16, 21, 10, 0.62); margin-top: 4px; }
@@ -343,6 +348,7 @@ p { margin: 0; }
 .d2-day i { width: 14px; height: 14px; }
 .d2-day i.mob { border-radius: 4px; }
 .d2-day i.on { background: #10150a; }
+.d2-day i.mob.on { background: var(--blue); color: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55); }
 .d2-day.today span { color: #10150a; }
 .d2-day.today i:not(.on) { box-shadow: 0 0 0 2px #10150a; background: transparent; }
 .d2-note { margin: 22px 0 10px; font-size: 15px; font-weight: 600; color: rgba(16, 21, 10, 0.8); }
@@ -352,11 +358,11 @@ p { margin: 0; }
 .d2-prog span { font-size: 16px; font-weight: 700; min-width: 40px; text-align: right; }
 .d2-sheet { position: relative; z-index: 2; margin-top: -30px; padding: 16px 16px 0; border-radius: 32px 32px 0 0; background: var(--bg); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.07); display: flex; flex-direction: column; gap: 14px; }
 .d2-train { appearance: none; cursor: pointer; position: relative; overflow: hidden; width: 100%; min-height: 200px; padding: 18px; border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.09); color: var(--text); text-align: left; display: flex; align-items: flex-end;
-  background: radial-gradient(70% 90% at 78% 8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%), radial-gradient(60% 70% at 0% 100%, rgba(70, 110, 255, 0.16), transparent 70%), linear-gradient(160deg, #23272d 0%, #14161a 70%);
+  background: radial-gradient(70% 90% at 78% 8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%), radial-gradient(70% 80% at 0% 100%, rgba(43, 89, 255, 0.5), transparent 70%), linear-gradient(160deg, #23272d 0%, #14161a 70%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 36px rgba(0, 0, 0, 0.45); }
 .d2-train::before { content: ''; position: absolute; inset: 0; background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 8px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 8px); -webkit-mask-image: radial-gradient(80% 80% at 50% 30%, #000, transparent 85%); mask-image: radial-gradient(80% 80% at 50% 30%, #000, transparent 85%); }
 .d2-train-art { position: absolute; left: 50%; top: 42%; width: 300px; height: 300px; transform: translate(-50%, -50%); pointer-events: none; }
-.d2-train-go { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 82px; height: 82px; border-radius: 50%; display: grid; place-items: center; color: var(--accent-ink); background: linear-gradient(180deg, #d9ff55, var(--accent)); box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 16%, transparent), 0 10px 30px color-mix(in srgb, var(--accent) 40%, transparent); }
+.d2-train-go { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 82px; height: 82px; border-radius: 50%; display: grid; place-items: center; color: var(--accent-ink); background: linear-gradient(180deg, #d9ff55, var(--accent)); box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 16%, transparent), 0 10px 30px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 0 22px rgba(43, 89, 255, 0.18); }
 .d2-train:active .d2-train-go { transform: translate(-50%, -50%) scale(0.95); }
 .d2-train-txt { position: relative; display: flex; flex-direction: column; gap: 2px; max-width: 100%; }
 .d2-train-txt b { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; }
@@ -374,12 +380,12 @@ p { margin: 0; }
 .d2-card.lime .h-ring-fill { stroke: #10150a; filter: none; }
 .d2-card.lime .h-ring-mid b { font-size: 38px; color: #10150a; }
 .d2-card.lime .h-ring-mid span { color: rgba(16, 21, 10, 0.6); }
-.d2-card.dark { background: linear-gradient(165deg, #1b1e23, #0b0c0f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-.d2-card.dark p { color: var(--muted); }
+.d2-card.dark { color: #fff; border-color: transparent; background: radial-gradient(90% 60% at 100% 0%, rgba(143, 170, 255, 0.55), transparent 65%), linear-gradient(165deg, #3a68ff 0%, var(--blue) 45%, var(--blue-lo) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 14px 32px rgba(43, 89, 255, 0.3); }
+.d2-card.dark p { color: rgba(255, 255, 255, 0.72); }
 .d2-grid { margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
-.d2-grid i { aspect-ratio: 1; border-radius: 12px; background: color-mix(in srgb, var(--accent) 9%, #15171b); }
-.d2-grid i.some { background: color-mix(in srgb, var(--accent) 42%, #15171b); }
-.d2-grid i.full { background: var(--accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent); }
+.d2-grid i { aspect-ratio: 1; border-radius: 12px; background: rgba(8, 16, 70, 0.32); }
+.d2-grid i.some { background: rgba(255, 255, 255, 0.34); }
+.d2-grid i.full { background: var(--accent); box-shadow: 0 0 14px rgba(198, 241, 53, 0.55); }
 @media (prefers-reduced-motion: no-preference) {
   .d2-train.live .d2-train-go { animation: live-ring 2s ease-out infinite; }
   @keyframes live-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent), 0 10px 30px color-mix(in srgb, var(--accent) 40%, transparent); } 100% { box-shadow: 0 0 0 26px transparent, 0 10px 30px color-mix(in srgb, var(--accent) 40%, transparent); } }
@@ -390,12 +396,14 @@ p { margin: 0; }
 .d2-need-row { display: grid; grid-template-columns: 112px 1fr 34px; align-items: center; gap: 12px; }
 .d2-need-l { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 650; }
 .d2-shape { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex: none; }
-.d2-shape.mob { border-radius: 4px; }
+.d2-shape.mob { border-radius: 4px; background: var(--blue-hi); }
 .d2-need-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .d2-need-bar b { height: 14px; border-radius: 99px; background: var(--surface2); }
 .d2-need-bar b.on { background: linear-gradient(180deg, #d6ff4a, var(--accent)); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent); }
 .d2-need-n { text-align: right; font-size: 15px; font-weight: 700; color: var(--muted); }
 .d2-need-row.met .d2-need-n { color: var(--accent); }
+.d2-need-row:has(.d2-shape.mob) .d2-need-bar b.on { background: linear-gradient(180deg, var(--blue-hi), var(--blue)); box-shadow: 0 0 14px rgba(43, 89, 255, 0.55); }
+.d2-need-row.met:has(.d2-shape.mob) .d2-need-n { color: var(--blue-hi); }
 .d2-need-row.bad .d2-need-n { color: var(--danger); }
 .d2-need-row.bad .d2-need-bar b:not(.on) { background: color-mix(in srgb, var(--danger) 28%, var(--surface2)); }
 .d2-need-foot { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); font-weight: 500; }

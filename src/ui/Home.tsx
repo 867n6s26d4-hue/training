@@ -171,9 +171,9 @@ export function Home({ active, done: doneAll, next, deloadSuggested, settings, o
         <button class={'d2-train' + (active ? ' live' : '')} onClick={() => (active ? onResume() : onTrain())}>
           <svg class="d2-train-art" viewBox="0 0 200 200" fill="none" aria-hidden="true">
             <circle cx="100" cy="100" r="96" stroke="rgba(198,241,53,0.20)" stroke-width="1.5" />
-            <circle cx="100" cy="100" r="78" stroke="rgba(198,241,53,0.16)" />
+            <circle cx="100" cy="100" r="78" stroke="rgba(95,134,255,0.45)" stroke-width="1.5" />
             <circle cx="100" cy="100" r="60" stroke="rgba(198,241,53,0.13)" />
-            <circle cx="100" cy="100" r="42" stroke="rgba(198,241,53,0.10)" />
+            <circle cx="100" cy="100" r="42" stroke="rgba(95,134,255,0.3)" />
           </svg>
           <span class="d2-train-go" aria-hidden="true">
             {active ? (
