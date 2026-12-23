@@ -14,14 +14,15 @@ import {
   startSession,
   suggestNextDay,
 } from './db';
-import { useLive } from './hooks';
+import { useLive, useUpdateReady } from './hooks';
+import { applyUpdate } from './update';
 import { stopSilent, unlockAudio } from './audio';
 import { allowScreenOff, keepScreenOn } from './wakelock';
 import { engine } from './timer';
 import { loadVoiceIndex, setVoiceEnabled } from './voice';
 import { Home } from './ui/Home';
 import { Pick } from './ui/Pick';
-import { History } from './ui/History';
+import { History, type HistoryView } from './ui/History';
 import { Settings } from './ui/Settings';
 import { Summary } from './ui/Summary';
 import { Workout } from './ui/Workout';
@@ -59,6 +60,8 @@ export function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [view, setView] = useState<View>('tabs');
   const [picking, setPicking] = useState(false);
+  const [histView, setHistView] = useState<HistoryView>('sessions');
+  const updateReady = useUpdateReady();
   const [working, setWorking] = useState<Session | null>(null);
   const [summary, setSummary] = useState<Session | null>(null);
   const [error, setError] = useState('');
@@ -198,7 +201,7 @@ export function App() {
   }
 
   if (view === 'summary' && summary) {
-    return <Summary session={summary} onClose={() => setView('tabs')} />;
+    return <Summary session={summary} done={done} settings={cfg} onClose={() => setView('tabs')} />;
   }
 
   return (
@@ -217,9 +220,16 @@ export function App() {
             if (active?.id !== undefined) void discardSession(active.id);
           }}
           onSetDeload={(on) => void setDeload(on)}
+          updateReady={updateReady}
+          onUpdate={applyUpdate}
+          onOpenSettings={() => setTab('settings')}
+          onOpenProgress={() => {
+            setHistView('exercises');
+            setTab('history');
+          }}
         />
       )}
-      {tab === 'history' && <History sessions={done} />}
+      {tab === 'history' && <History sessions={done} view={histView} onView={setHistView} onDelete={(id) => void discardSession(id)} />}
       {tab === 'settings' && <Settings settings={cfg} />}
       {error && <div class="toast" onClick={() => setError('')}>{error}</div>}
       <nav class="tabbar" aria-label="Huvudmeny">

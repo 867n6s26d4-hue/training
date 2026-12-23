@@ -6,6 +6,8 @@ import { parsePlates } from '../logic/plates';
 import { parseNum } from '../format';
 import { loadVoiceIndex, speak, voiceClipCount } from '../voice';
 import { clipIds } from '../logic/voice';
+import { applyUpdate, checkForUpdate, versionText } from '../update';
+import { useUpdateReady } from '../hooks';
 
 const SESSION_HELP: Record<AudioSessionType, string> = {
   ambient: 'Beepen blandas med din musik. Följer ringkontakten.',
@@ -21,6 +23,9 @@ export function Settings({ settings }: { settings: S }) {
   const [checking, setChecking] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [clips, setClips] = useState(voiceClipCount());
+  const [updMsg, setUpdMsg] = useState('');
+  const [checkingUpd, setCheckingUpd] = useState(false);
+  const updateReady = useUpdateReady();
 
   useEffect(() => {
     void loadVoiceIndex().then(setClips);
@@ -41,6 +46,7 @@ export function Settings({ settings }: { settings: S }) {
       const file = new File([json], name, { type: 'application/json' });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: name });
+        await setSetting('lastExportAt', Date.now());
         setMsg('Exporten delades.');
         return;
       }
@@ -52,6 +58,7 @@ export function Settings({ settings }: { settings: S }) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
+      await setSetting('lastExportAt', Date.now());
       setMsg(`Exporterade ${data.sessions.length} pass.`);
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setMsg('Export misslyckades: ' + (e as Error).message);
@@ -221,6 +228,10 @@ export function Settings({ settings }: { settings: S }) {
         <div class="muted small-text">
           All träning sparas lokalt i telefonen. Beständig lagring: {persisted}. Exportera då och då som säkerhetskopia.
         </div>
+        <div class="muted small-text">
+          Senaste export:{' '}
+          {settings.lastExportAt ? new Date(settings.lastExportAt).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' }) : 'aldrig'}.
+        </div>
         <div class="row gap">
           <button class="btn grow" onClick={doExport}>
             Exportera
@@ -235,6 +246,44 @@ export function Settings({ settings }: { settings: S }) {
           </label>
         </div>
         {msg && <div class="small-text" role="status">{msg}</div>}
+      </section>
+
+      <h2 class="h2">Om appen</h2>
+      <section class="card">
+        <div class="small-text tnum">Version: {versionText()}</div>
+        {updateReady ? (
+          <>
+            <div class="small-text">En ny version är hämtad. Den börjar gälla när appen laddas om.</div>
+            <button class="btn primary" onClick={applyUpdate}>
+              Uppdatera nu
+            </button>
+          </>
+        ) : (
+          <button
+            class="btn"
+            disabled={checkingUpd}
+            onClick={() => {
+              setCheckingUpd(true);
+              setUpdMsg('Söker…');
+              void checkForUpdate().then((r) => {
+                setCheckingUpd(false);
+                setUpdMsg(
+                  r === 'ready'
+                    ? ''
+                    : r === 'current'
+                      ? 'Du har den senaste versionen.'
+                      : r === 'offline'
+                        ? 'Kunde inte nå servern. Kontrollera nätet och försök igen.'
+                        : 'Uppdateringar sköts av webbläsaren i det här läget. Stäng appen helt och öppna den igen.',
+                );
+              });
+            }}
+          >
+            Sök efter uppdatering
+          </button>
+        )}
+        {updMsg && !updateReady && <div class="small-text" role="status">{updMsg}</div>}
+        <div class="muted small-text">Appen laddas aldrig om av sig själv mitt i ett pass. Finns en ny version visas det här och på startsidan.</div>
       </section>
     </div>
   );

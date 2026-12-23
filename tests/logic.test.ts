@@ -718,3 +718,133 @@ describe('coachröst', () => {
     expect(says.at(-1)).toEqual(['done']);
   });
 });
+
+import { flowJump } from '../src/logic/timerPlan';
+import { backupDue, bestE1rm, e1rm, exerciseHistory, sessionRecords, warmupSets } from '../src/logic/records';
+
+describe('hopp i flöden', () => {
+  const steps = [
+    { name: 'Ett', cue: '', sec: 30 },
+    { name: 'Två', cue: '', sec: 30 },
+    { name: 'Tre', cue: '', sec: 30 },
+  ];
+  // Nedräkning 0–5, Ett 5–35, paus 35–40, Två 40–70, paus 70–75, Tre 75–105
+  const plan = buildFlowPlan(steps, 5, 5);
+
+  it('framåt: hoppar över väntan, sedan till nästa stegs paus, och till slutet från sista steget', () => {
+    expect(plan.totalMs).toBe(105000);
+    expect(flowJump(plan, 2000, 1)).toBe(5000);
+    expect(flowJump(plan, 10000, 1)).toBe(35000);
+    expect(flowJump(plan, 37000, 1)).toBe(40000);
+    expect(flowJump(plan, 50000, 1)).toBe(70000);
+    expect(flowJump(plan, 80000, 1)).toBe(105000);
+  });
+  it('bakåt: börjar om steget efter 3 s, annars föregående steg', () => {
+    expect(flowJump(plan, 50000, -1)).toBe(40000);
+    expect(flowJump(plan, 41000, -1)).toBe(5000);
+    expect(flowJump(plan, 37000, -1)).toBe(5000);
+    expect(flowJump(plan, 72000, -1)).toBe(35000);
+    expect(flowJump(plan, 6000, -1)).toBe(5000);
+    expect(flowJump(plan, 2000, -1)).toBe(0);
+  });
+
+  describe('TimerEngine.seek', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+    it('flyttar klockan, spelar bara signaler från målet och framåt, och fungerar under paus', () => {
+      const played: SoundId[] = [];
+      const eng = new TimerEngine((s) => played.push(s));
+      let finished = false;
+      eng.onFinish = () => (finished = true);
+      eng.start(plan);
+      vi.advanceTimersByTime(1000);
+      eng.seek(40000);
+      expect(eng.elapsed()).toBe(40000);
+      vi.advanceTimersByTime(300);
+      // Bara stegsignalen vid 40 s, inget av det som låg före
+      expect(played).toEqual(['step']);
+      eng.pause();
+      eng.seek(75000);
+      vi.advanceTimersByTime(5000);
+      expect(eng.elapsed()).toBe(75000);
+      expect(played).toEqual(['step']);
+      eng.resume();
+      vi.advanceTimersByTime(300);
+      expect(played).toEqual(['step', 'step']);
+      eng.seek(plan.totalMs);
+      vi.advanceTimersByTime(500);
+      expect(played[played.length - 1]).toBe('final');
+      expect(finished).toBe(true);
+    });
+  });
+});
+
+describe('utveckling och rekord', () => {
+  const bench = EXERCISES.bench;
+  const ringrow = EXERCISES.ringrow;
+  const ses = (id: number, at: number, exerciseId: string, sets: SetLog[]) => ({ id, startedAt: at, strength: [{ exerciseId, sets }] });
+  const lookup = (id: string) => EXERCISES[id];
+
+  it('historiken tar högsta vikt och bästa reps på den vikten, äldst först, och hoppar över pass utan klara set', () => {
+    const h = exerciseHistory(bench, [
+      ses(2, 200, 'bench', [...mk(60, [5, 4]), ...mk(55, [8])]),
+      ses(1, 100, 'bench', mk(55, [5, 5, 5])),
+      ses(3, 300, 'bench', mk(60, [5], false)),
+    ]);
+    expect(h.map((p) => [p.at, p.weight, p.bestReps])).toEqual([
+      [100, 55, 5],
+      [200, 60, 5],
+    ]);
+  });
+  it('viktrekord, reprekord på samma toppvikt, och inget rekord första gången', () => {
+    const s1 = ses(1, 100, 'bench', mk(55, [5, 5, 5]));
+    const s2 = ses(2, 200, 'bench', mk(60, [4, 4, 3]));
+    const s3 = ses(3, 300, 'bench', mk(60, [5, 4, 4]));
+    const s4 = ses(4, 400, 'bench', mk(57.5, [5, 5, 5]));
+    expect(sessionRecords(s1, [s1], lookup)).toEqual([]);
+    expect(sessionRecords(s2, [s1, s2, s3], lookup)).toEqual([{ exerciseId: 'bench', kind: 'weight', value: 60, prev: 55 }]);
+    expect(sessionRecords(s3, [s3, s2, s1], lookup)).toEqual([{ exerciseId: 'bench', kind: 'reps', value: 5, prev: 4, atWeight: 60 }]);
+    expect(sessionRecords(s4, [s1, s2, s3, s4], lookup)).toEqual([]);
+  });
+  it('kroppsvikt: bästa set räknas', () => {
+    const a = ses(1, 100, 'ringrow', mk(null, [8, 8, 7]));
+    const b = ses(2, 200, 'ringrow', mk(null, [10, 8, 8]));
+    expect(exerciseHistory(ringrow, [a, b]).map((p) => p.value)).toEqual([8, 10]);
+    expect(sessionRecords(b, [a, b], lookup)).toEqual([{ exerciseId: 'ringrow', kind: 'reps', value: 10, prev: 8 }]);
+  });
+  it('beräknat max följer Epley och ges inte över 10 reps', () => {
+    expect(e1rm(100, 1)).toBe(100);
+    expect(e1rm(60, 5)).toBeCloseTo(70, 5);
+    expect(e1rm(60, 12)).toBeNull();
+    expect(bestE1rm(exerciseHistory(bench, [ses(1, 100, 'bench', mk(60, [5, 5])), ses(2, 200, 'bench', mk(62.5, [3]))]))).toBe(70);
+  });
+  it('uppvärmningsset: stång, halva och tre fjärdedelar, inga för lätta vikter', () => {
+    expect(warmupSets(80, 20)).toEqual([
+      { weight: 20, reps: 8 },
+      { weight: 40, reps: 5 },
+      { weight: 60, reps: 3 },
+    ]);
+    expect(warmupSets(35, 20)).toEqual([]);
+    expect(warmupSets(40, 20)).toEqual([
+      { weight: 20, reps: 8 },
+      { weight: 30, reps: 3 },
+    ]);
+    for (const w of [40, 52.5, 67.5, 100, 142.5]) {
+      const ws = warmupSets(w, 20);
+      ws.forEach((x, i) => {
+        expect(x.weight).toBeLessThan(w);
+        expect(x.weight % 2.5).toBe(0);
+        if (i) expect(x.weight).toBeGreaterThan(ws[i - 1].weight);
+      });
+    }
+  });
+  it('påminnelse om säkerhetskopia', () => {
+    const day = 86400000;
+    const ten = Array.from({ length: 10 }, (_, i) => ({ startedAt: i * day }));
+    expect(backupDue(ten.slice(0, 9), null, 20 * day)).toBe(false);
+    expect(backupDue(ten, null, 20 * day)).toBe(true);
+    expect(backupDue(ten, 9.5 * day, 45 * day)).toBe(false); // inget nytt pass sedan exporten
+    expect(backupDue([...ten, { startedAt: 12 * day }], 9.5 * day, 30 * day)).toBe(false);
+    expect(backupDue([...ten, { startedAt: 12 * day }], 9.5 * day, 45 * day)).toBe(true);
+  });
+});

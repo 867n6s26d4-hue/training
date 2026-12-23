@@ -4,6 +4,7 @@ import { getDay, getExercise, hiitName, hiitPool, hiitResultText, hiitTitleFor, 
 import { fmtKg } from '../logic/progression';
 import { nextSet, restAfterSet, supersetPairs } from '../logic/superset';
 import { platesPerSide } from '../logic/plates';
+import { warmupSets } from '../logic/records';
 import { buildRestPlan, fmtClock } from '../logic/timerPlan';
 import { engine } from '../timer';
 import { unlockAudio } from '../audio';
@@ -49,9 +50,12 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
     void keepScreenOn();
   }, []);
 
-  // Vilotimerns klar-läge visas en kort stund
+  // Vilotimerns klar-läge visas en kort stund. Registreras om när timerskärmen stängs, eftersom den tar över onFinish.
   useEffect(() => {
-    engine.onFinish = () => {
+    if (hiitOpen) return;
+    // En vila som löpte ut medan timerskärmen var öppen ska inte ligga kvar på 0:00
+    if (engine.plan?.kind === 'rest' && engine.isFinished) engine.stop();
+    const fn = () => {
       if (engine.plan?.kind === 'rest') {
         setRestDone(true);
         setTimeout(() => {
@@ -60,10 +64,11 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
         }, 2500);
       }
     };
+    engine.onFinish = fn;
     return () => {
-      engine.onFinish = null;
+      if (engine.onFinish === fn) engine.onFinish = null;
     };
-  }, []);
+  }, [hiitOpen]);
 
   const restActive = !hiitOpen && engine.plan?.kind === 'rest';
   useInterval(!!restActive, 200);
@@ -146,7 +151,7 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
           {!day.extra && <span class="tag">Block {session.block + 1}</span>}
           {session.deload && <span class="tag warn">Deload</span>}
         </div>
-        <div class="muted tnum">{fmtTime(session.startedAt)}</div>
+        <Elapsed since={session.startedAt} />
       </header>
 
       <h1 class="h1">{day.title}</h1>
@@ -177,6 +182,11 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
               ? platesPerSide(topWeight, settings.barWeight, settings.plates)
               : null;
           const lt = lastText(last[item.exerciseId], def.kind);
+          // Förslag på uppvärmningsset för baslyft med skivstång, tills första setet är klart
+          const warm =
+            item.role === 'main' && def.kind === 'barbell' && topWeight !== null && !ex.sets.some((x) => x.done)
+              ? warmupSets(topWeight, settings.barWeight)
+              : [];
           return (
             <>
               <div class="ex-head">
@@ -199,6 +209,11 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
               )}
               {lt && <div class="muted small-text">Förra gången: {lt}</div>}
               {st?.suggestHarder && <div class="hint">Alla set på toppen förra gången. Dags för en svårare variant.</div>}
+              {warm.length > 0 && (
+                <div class="warmups tnum">
+                  Uppvärmningsset: {warm.map((x) => `${fmtKg(x.weight)} × ${x.reps}`).join(' · ')}
+                </div>
+              )}
               {plates && (
                 <div class="plates tnum">
                   Skivor per sida: {plates.perSide.length ? plates.perSide.map(fmtKg).join(' + ') : 'bara stången'}
@@ -402,6 +417,17 @@ export function Workout({ session, states, settings, onChange, onFinish, onDisca
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Passets längd hittills, t.ex. "12 min". Uppdateras själv så att resten av passvyn slipper ritas om. */
+function Elapsed({ since }: { since: number }) {
+  useInterval(true, 15000);
+  const min = Math.max(0, Math.floor((Date.now() - since) / 60000));
+  return (
+    <div class="muted tnum" title={`Startade ${fmtTime(since)}`}>
+      {min < 180 ? `${min} min` : fmtTime(since)}
     </div>
   );
 }

@@ -39,3 +39,23 @@ Varje flödessteg har en egen streckfigur (SVG-data i `src/data/poses.ts`, ritas
 
 ### Extrapass L: Tyngdlyftning
 Valbart pass (`src/data/lifting.ts`) med tyngdlyftningens dragmoment utan lyft över huvudet (takhöjd ca 2 m, inget ställ): hopp/axelryckning, power clean eller hang clean, clean pull eller ryckdrag, frontböj, rumänskt marklyft + hängande benlyft som superset. Ingår inte i A → B → C, blockbyte eller deload.
+
+## Uppdateringar och version
+
+`src/update.ts` registrerar service workern själv. En ny version tar över i bakgrunden men sidan laddas aldrig om
+automatiskt, så ett pass eller en timer kan inte avbrytas av en publicering. Startsidan och Inställningar visar
+"Ny version finns" med en knapp som laddar om. Inställningar → Om appen visar byggtid och commit
+(`__APP_BUILT__`, `__APP_COMMIT__` från `vite.config.ts`) och har "Sök efter uppdatering".
+`skipWaiting` och `clientsClaim` måste stå kvar i workbox-inställningarna, annars blir nya versioner liggande i väntan.
+
+## Utveckling per övning och rekord
+
+`src/logic/records.ts` räknar historik per övning ur avslutade pass: högsta vikt (viktövningar) eller bästa set
+(kroppsvikt, tidshåll), beräknat max (Epley, högst 10 reps) och rekord jämfört med tidigare pass.
+Historik → Övningar visar kurvorna, och sammanfattningen efter ett pass visar nya rekord och veckans streak.
+Samma fil ger förslag på uppvärmningsset för baslyft med skivstång och avgör när startsidan påminner om säkerhetskopia.
+
+## Hopp i flöden
+
+Flödespassens timer har Föregående och Nästa (`flowJump` i `timerPlan.ts`, `TimerEngine.seek`). Signaler före
+målet räknas som spelade, så bara det som hör till det nya steget hörs.

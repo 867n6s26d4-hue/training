@@ -10,7 +10,7 @@ import {
   type SetLog,
   type Settings,
 } from './types';
-import { DAYS, getDay, getSlot, hiitPool, pickHiit, pickOption } from './data/program';
+import { ALL_DAYS, DAYS, getDay, getSlot, hiitPool, pickHiit, pickOption } from './data/program';
 import { CORE_FLOWS } from './data/extras';
 import { deloadSets, evaluateProgression, plannedReps } from './logic/progression';
 
@@ -335,7 +335,9 @@ export function validateExport(data: unknown): ExportFile {
     if (
       !s ||
       typeof s.startedAt !== 'number' ||
-      !['A', 'B', 'C'].includes(s.dayId) ||
+      // Alla passtyper, även extrapassen (M, S, L, K)
+      !ALL_DAYS.some((d) => d.id === s.dayId) ||
+      (s.status !== 'active' && s.status !== 'done') ||
       !Array.isArray(s.strength) ||
       !Array.isArray(s.items)
     ) {

@@ -271,6 +271,19 @@ describe('export och import', () => {
     await expect(importAll({ ...exp, sessions: [{ foo: 1 }] })).rejects.toThrow();
     expect((await listDoneSessions()).length).toBe(1);
   });
+  it('extrapassen (M, S, L, K) följer med i en import', async () => {
+    let t = 1000;
+    for (const id of ['A', 'M', 'S', 'L', 'K'] as const) {
+      const s = await startSession(id, t);
+      await finishSession(s.id!, t + 500);
+      t += 100000;
+    }
+    const exp = JSON.parse(JSON.stringify(await exportAll()));
+    useDb(new AppDB('test-' + n++));
+    await importAll(exp);
+    expect((await listDoneSessions()).map((s) => s.dayId).sort()).toEqual(['A', 'K', 'L', 'M', 'S']);
+    await expect(importAll({ ...exp, sessions: [{ ...exp.sessions[0], dayId: 'X' }] })).rejects.toThrow();
+  });
 });
 
 describe('migrering: dagligt bål i äldre reps-format', () => {

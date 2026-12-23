@@ -5,6 +5,7 @@ import { STREAK_MOBILITY_GOAL, STREAK_TRAIN_GOAL, monthCount, recentWeeksDone, s
 import { useLive } from '../hooks';
 import { db } from '../db';
 import { GoalRing, WEEKDAYS } from './parts';
+import { backupDue } from '../logic/records';
 import type { DayId } from '../types';
 
 interface Props {
@@ -19,6 +20,12 @@ interface Props {
   /** Kastar det pågående passet (utan att logga det) */
   onDiscardActive: () => void;
   onSetDeload: (on: boolean) => void;
+  /** En ny version av appen är hämtad */
+  updateReady: boolean;
+  onUpdate: () => void;
+  onOpenSettings: () => void;
+  /** Öppnar Historik → Övningar */
+  onOpenProgress: () => void;
 }
 
 const dateFmt = new Intl.DateTimeFormat('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -103,7 +110,7 @@ function NeedRow({ label, kind, need }: { label: string; kind: 'train' | 'mob'; 
 }
 
 /** Startsidan: översikt och statistik, med Träna som väg vidare till passväljaren */
-export function Home({ active, done: doneAll, next, deloadSuggested, settings, onTrain, onResume, onDiscardActive, onSetDeload }: Props) {
+export function Home({ active, done: doneAll, next, deloadSuggested, settings, onTrain, onResume, onDiscardActive, onSetDeload, updateReady, onUpdate, onOpenSettings, onOpenProgress }: Props) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const now = Date.now();
   // Efter en nollställning räknas bara pass från och med den
@@ -231,6 +238,24 @@ export function Home({ active, done: doneAll, next, deloadSuggested, settings, o
             </button>
           ))}
 
+      {!active && updateReady && (
+        <section class="callout">
+          En ny version av appen är hämtad.
+          <button class="btn small" onClick={onUpdate}>
+            Uppdatera nu
+          </button>
+        </section>
+      )}
+      {!active && backupDue(doneAll, settings.lastExportAt, now) && (
+        <section class="callout warn">
+          {settings.lastExportAt === null
+            ? 'Ingen säkerhetskopia är gjord härifrån än. All träning ligger bara i telefonen.'
+            : 'Det har gått över en månad sedan senaste säkerhetskopia.'}
+          <button class="btn small" onClick={onOpenSettings}>
+            Till Inställningar → Exportera
+          </button>
+        </section>
+      )}
       {!active && deloadSuggested && (
         <section class="callout warn">
           Det har gått minst fem veckor sedan senaste deload. Ett lättare pass med färre set ger återhämtning.
@@ -316,6 +341,9 @@ export function Home({ active, done: doneAll, next, deloadSuggested, settings, o
               </li>
             ))}
           </ul>
+          <button class="d-more" onClick={onOpenProgress}>
+            Visa utveckling per övning ›
+          </button>
         </section>
       )}
       </div>

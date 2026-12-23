@@ -1,7 +1,7 @@
 import { PoseFigure } from './PoseFigure';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { HiitLog, HiitSpec } from '../types';
-import { buildHiitPlan, fmtClock, fmtElapsed, stateAt } from '../logic/timerPlan';
+import { buildHiitPlan, flowJump, fmtClock, fmtElapsed, stateAt } from '../logic/timerPlan';
 import { engine } from '../timer';
 import { useInterval } from '../hooks';
 import { keepScreenOn } from '../wakelock';
@@ -29,18 +29,19 @@ export function TimerScreen({ title, spec, leadInSec, onClose, onHome }: Props) 
   const [, force] = useState(0);
 
   useEffect(() => {
-    engine.onFinish = () => {
+    const fn = () => {
       if (spec.kind === 'fortime') {
         setFinalMs(spec.capMinutes * 60000);
         setCapped(true);
       }
       setFinished(true);
     };
+    engine.onFinish = fn;
     engine.start(plan);
     void keepScreenOn();
     force((n) => n + 1);
     return () => {
-      engine.onFinish = null;
+      if (engine.onFinish === fn) engine.onFinish = null;
       engine.stop();
     };
   }, [plan, spec]);
@@ -187,6 +188,28 @@ export function TimerScreen({ title, spec, leadInSec, onClose, onHome }: Props) 
             </button>
           </div>
         ) : (
+          <>
+          {plan.kind === 'flow' && (
+            <div class="flow-nav">
+              {(
+                [
+                  [-1, '‹ Föregående'],
+                  [1, 'Nästa ›'],
+                ] as const
+              ).map(([dir, label]) => (
+                <button
+                  key={dir}
+                  class="btn small"
+                  onClick={() => {
+                    engine.seek(flowJump(plan, engine.elapsed(), dir));
+                    force((n) => n + 1);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <div class="row gap">
             <button
               class="btn grow"
@@ -202,6 +225,7 @@ export function TimerScreen({ title, spec, leadInSec, onClose, onHome }: Props) 
               Avbryt
             </button>
           </div>
+          </>
         )}
       </div>
     </div>

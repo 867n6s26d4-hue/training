@@ -72,6 +72,26 @@ export class TimerEngine {
     this.tick();
   }
 
+  /**
+   * Hoppar till en tidpunkt i planen (ms från start), även under paus. Signaler före tidpunkten räknas som spelade,
+   * så bara det som ligger på eller efter målet hörs.
+   */
+  seek(toMs: number): void {
+    const plan = this.plan;
+    if (!plan || this.finished) return;
+    const target = Math.min(plan.totalMs, Math.max(0, toMs));
+    this.clearScheduled();
+    this.onSay?.([]);
+    this.token++;
+    const ref = this.pausedAt ?? this.now();
+    this.startedAt = ref - this.pausedTotal - target;
+    this.fired.clear();
+    plan.events.forEach((ev, i) => {
+      if (ev.at < target) this.fired.add(i);
+    });
+    this.tick();
+  }
+
   stop(): void {
     if (this.tickId) clearInterval(this.tickId);
     this.tickId = null;

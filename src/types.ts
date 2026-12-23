@@ -158,6 +158,8 @@ export interface Settings {
   voice: boolean;
   /** Streak och statistik räknar bara pass som startat efter detta (ms). 0 = allt. Historiken rörs inte. */
   statsFrom: number;
+  /** När data senast exporterades (ms). null = aldrig. */
+  lastExportAt: number | null;
   /** Antal återstående deload-pass (0 = ingen deload pågår) */
   deloadRemaining: number;
   lastDeloadAt: number | null;
@@ -172,6 +174,7 @@ export const DEFAULT_SETTINGS: Settings = {
   leadInSec: 5,
   voice: true,
   statsFrom: 0,
+  lastExportAt: null,
   deloadRemaining: 0,
   lastDeloadAt: null,
   blockIndex: 0,

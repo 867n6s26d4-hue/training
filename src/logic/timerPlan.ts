@@ -296,6 +296,36 @@ export function buildFlowPlan(steps: FlowStep[], leadInSec = 5, transitionSec = 
   return { kind: 'flow', totalMs: t, events: sortEvents(events), segments };
 }
 
+/**
+ * Mål (ms) för att hoppa ett steg framåt eller bakåt i ett flöde.
+ * Framåt: under nedräkning eller "Byt ställning" startar steget direkt. Under ett steg: till nästa stegs
+ * "Byt ställning", så att namnet hinner sägas. Från sista steget: till slutet.
+ * Bakåt: börjar om steget om det pågått mer än 3 s, annars till föregående steg.
+ */
+export function flowJump(plan: Plan, elapsedMs: number, dir: 1 | -1): number {
+  const segs = plan.segments;
+  const flows = segs.map((s, i) => ({ s, i })).filter((x) => x.s.kind === 'flow');
+  if (!flows.length) return elapsedMs;
+  // Ankare: där ett steg "börjar" för den som hoppar dit (pausen före steget om den finns)
+  const anchor = (k: number): number => {
+    const { s, i } = flows[k];
+    const before = segs[i - 1];
+    return before && before.kind === 'rest' ? before.start : s.start;
+  };
+  const e = Math.min(plan.totalMs, Math.max(0, elapsedMs));
+  // Steget som pågår, eller det som pausen/nedräkningen leder fram till
+  let k = flows.findIndex((x) => e < x.s.end);
+  if (k < 0) k = flows.length - 1;
+  const cur = flows[k].s;
+  const inStep = e >= cur.start;
+  if (dir === 1) {
+    if (!inStep) return cur.start; // hoppa över väntan
+    return k + 1 < flows.length ? anchor(k + 1) : plan.totalMs;
+  }
+  if (inStep && e - cur.start > 3000) return cur.start;
+  return k > 0 ? anchor(k - 1) : inStep ? cur.start : 0;
+}
+
 export function buildHiitPlan(spec: HiitSpec, leadInSec = 5): Plan {
   switch (spec.kind) {
     case 'emom':
