@@ -1,5 +1,5 @@
 import { METCONS } from './metcons';
-import { CORE_FLOWS, EXTRA_EXERCISES, FLOWS, SHOULDER_CORE_PAIRS, SHOULDER_CORE_SLOTS, SHOULDER_FLOWS } from './extras';
+import { CORE_FLOWS, EXTRA_EXERCISES, FLOWS, CORE_SLOTS, SHOULDER_FLOWS, SHOULDER_SLOTS } from './extras';
 import { LIFT_EXERCISES, LIFT_PAIRS, LIFT_SLOTS } from './lifting';
 import { flowSeconds } from '../logic/timerPlan';
 import type { DayDef, DayId, ExerciseDef, HiitSpec, SlotDef, StrengthItem } from '../types';
@@ -172,15 +172,25 @@ export const EXTRA_DAYS: DayDef[] = [
   },
   {
     id: 'S',
-    name: 'Axlar + core',
+    name: 'Axlar',
     extra: true,
-    title: 'Axlar och core',
-    focus: 'Rotatorkuff, skulderblad och bål',
+    title: 'Axlar och axelrörlighet',
+    focus: 'Rotatorkuff, skulderblad och rörlighet på mage',
     warmup: 'Armcirklar, 10 bandspridningar och 5 katt–ko.',
-    slots: SHOULDER_CORE_SLOTS,
-    superset: SHOULDER_CORE_PAIRS,
+    slots: SHOULDER_SLOTS,
     finisher: 'flow',
-    strengthMin: 24,
+    strengthMin: 12,
+  },
+  {
+    id: 'R',
+    name: 'Core',
+    extra: true,
+    title: 'Core',
+    focus: 'Planka, antirotation och häng',
+    warmup: '5 katt–ko och några lugna dead bug.',
+    slots: CORE_SLOTS,
+    finisher: 'none',
+    strengthMin: 13,
   },
   {
     id: 'L',

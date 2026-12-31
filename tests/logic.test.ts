@@ -217,6 +217,7 @@ describe('TimerEngine', () => {
 });
 
 import { estimateMinutes } from '../src/data/program';
+import { STREAK_TRAIN_IDS } from '../src/logic/stats';
 describe('metcon-banken', () => {
   it('har unika id:n och minst 20 pass i alla fem format', () => {
     const ids = METCONS.map((m) => m.id);
@@ -410,11 +411,7 @@ describe('superset', () => {
       }
     }
     expect(DAYS.map((d) => d.superset)).toEqual([[['bench', 'row']], [['press', 'legs']], [['chins', 'tri']]]);
-    expect(EXTRA_DAYS.find((d) => d.id === 'S')!.superset).toEqual([
-      ['cuff', 'plank'],
-      ['rear', 'antirot'],
-      ['scap', 'hang'],
-    ]);
+    expect(EXTRA_DAYS.find((d) => d.id === 'S')!.superset).toBeUndefined();
   });
   const items = [{ slot: 'squat', restSec: 150 }, { slot: 'bench', restSec: 150 }, { slot: 'row', restSec: 90 }];
   it('hittar paren oavsett ordning', () => {
@@ -446,10 +443,20 @@ describe('superset', () => {
   });
 });
 
-describe('extrapass: axlar + core', () => {
+describe('extrapass: axlar och core', () => {
   const S = EXTRA_DAYS.find((d) => d.id === 'S')!;
-  it('har sex slots i tre par, avslutas med axelrörlighet, och övningar som finns', () => {
-    expect(S.slots).toHaveLength(6);
+  const R = EXTRA_DAYS.find((d) => d.id === 'R')!;
+  it('core är ett eget pass med tre övningar utan flöde, och båda passen är högst 20 min', () => {
+    expect(R.slots.map((x) => x.slot)).toEqual(['plank', 'antirot', 'hang']);
+    expect(R.finisher).toBe('none');
+    expect(hiitPool('R')).toEqual([]);
+    for (const slot of R.slots) for (const o of slot.options) expect(EXERCISES[o.exerciseId], o.exerciseId).toBeDefined();
+    expect(estimateMinutes(S)).toBeLessThanOrEqual(20);
+    expect(estimateMinutes(R)).toBeLessThanOrEqual(20);
+    expect(STREAK_TRAIN_IDS).toContain('R');
+  });
+  it('axlar har tre slots, avslutas med axelrörlighet, och övningar som finns', () => {
+    expect(S.slots.map((x) => x.slot)).toEqual(['cuff', 'rear', 'scap']);
     expect(S.finisher).toBe('flow');
     expect(S.extra).toBe(true);
     for (const slot of S.slots) for (const o of slot.options) expect(EXERCISES[o.exerciseId], o.exerciseId).toBeDefined();

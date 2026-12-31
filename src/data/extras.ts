@@ -4,7 +4,7 @@ import type { ExerciseDef, FlowStep, HiitSpec, SlotDef, StrengthItem } from '../
 /**
  * Extrapass utanför A → B → C-cykeln.
  *
- * S, Axlar + core: stabilitet och styrka runt skuldrorna (rotatorkuff, bakre axel, skulderblad, serratus)
+ * S, Axlar och R, Core (två korta pass, tidigare ett): stabilitet och styrka runt skuldrorna (rotatorkuff, bakre axel, skulderblad, serratus)
  * samt core. Urvalet följer det som återkommer i axel- och coreträning: utåtrotation, face pull, Y–T–W,
  * push-up plus, och McGills "big three" (sidoplanka, bird dog) plus dead bug och Pallof press. Inga lyft över
  * huvudet (låg takhöjd). Passet avslutas med ett kort flöde för axelrörlighet på mage (SHOULDER_FLOWS).
@@ -148,40 +148,43 @@ export const EXTRA_EXERCISES: Record<string, ExerciseDef> = {
   kswim: { id: 'kswim', name: 'Pilates simning nivå 3', kind: 'bodyweight' },
 };
 
-/** S: tre par där en axelövning och en coreövning körs som superset */
-export const SHOULDER_CORE_SLOTS: SlotDef[] = [
-  { slot: 'cuff', role: 'main', options: [item('erside', 3, 12, 15, 60, w(1.25)), item('banderot', 3, 12, 15, 60, reps)] },
-  {
-    slot: 'plank',
-    role: 'main',
-    options: [item('plank', 3, 30, 60, 60, reps), item('sideplank', 3, 20, 45, 60, reps), item('hollow', 3, 20, 40, 60, reps)],
-  },
+/**
+ * S, Axlar: tre axelövningar och därefter axelrörlighet på mage (SHOULDER_FLOWS).
+ * Axlar och core var tidigare ett pass med superset i par; de delades i två kortare pass (S och R).
+ * Utan superset är vilan kortare: 45 s (60 s för hängövningarna) i stället för 60 och 75 s.
+ * Slotnamnen är oförändrade, så äldre pass i historiken och övningarnas vikter gäller som förut.
+ */
+export const SHOULDER_SLOTS: SlotDef[] = [
+  { slot: 'cuff', role: 'main', options: [item('erside', 3, 12, 15, 45, w(1.25)), item('banderot', 3, 12, 15, 45, reps)] },
   {
     slot: 'rear',
     role: 'accessory',
-    options: [item('facepull', 3, 12, 15, 60, reps), item('revfly', 3, 12, 15, 60, w(1.25)), item('ytw', 3, 8, 10, 60, w(1.25))],
-  },
-  {
-    slot: 'antirot',
-    role: 'accessory',
-    options: [item('pallof', 3, 10, 12, 60, reps), item('deadbug', 3, 8, 12, 60, reps), item('birddog', 3, 8, 10, 60, reps)],
+    options: [item('facepull', 3, 12, 15, 45, reps), item('revfly', 3, 12, 15, 45, w(1.25)), item('ytw', 3, 8, 10, 45, w(1.25))],
   },
   {
     slot: 'scap',
     role: 'accessory',
-    options: [item('pushupplus', 3, 10, 15, 60, reps), item('scapull', 3, 8, 12, 60, reps), item('pullapart', 3, 15, 20, 60, reps)],
+    options: [item('pushupplus', 3, 10, 15, 45, reps), item('scapull', 3, 8, 12, 45, reps), item('pullapart', 3, 15, 20, 45, reps)],
+  },
+];
+
+/** R, Core: tre coreövningar */
+export const CORE_SLOTS: SlotDef[] = [
+  {
+    slot: 'plank',
+    role: 'main',
+    options: [item('plank', 3, 30, 60, 45, reps), item('sideplank', 3, 20, 45, 45, reps), item('hollow', 3, 20, 40, 45, reps)],
+  },
+  {
+    slot: 'antirot',
+    role: 'accessory',
+    options: [item('pallof', 3, 10, 12, 45, reps), item('deadbug', 3, 8, 12, 45, reps), item('birddog', 3, 8, 10, 45, reps)],
   },
   {
     slot: 'hang',
     role: 'accessory',
-    options: [item('hangknee', 3, 8, 12, 75, reps), item('rollout', 3, 8, 10, 75, reps), item('hangleg', 3, 6, 10, 75, reps)],
+    options: [item('hangknee', 3, 8, 12, 60, reps), item('rollout', 3, 8, 10, 60, reps), item('hangleg', 3, 6, 10, 60, reps)],
   },
-];
-
-export const SHOULDER_CORE_PAIRS: [string, string][] = [
-  ['cuff', 'plank'],
-  ['rear', 'antirot'],
-  ['scap', 'hang'],
 ];
 
 const step = (name: string, sec: number, cue: string, perSide = false): FlowStep => ({ name, sec, cue, perSide, pose: POSE_BY_STEP[name] });
@@ -243,7 +246,7 @@ export const FLOWS: HiitSpec[] = [
 ];
 
 /**
- * S, del 2: axelrörlighet på mage. Sex rörelser efter en rutin som Niklas valt ut, gjorda utan redskap.
+ * S (Axlar), del 2: axelrörlighet på mage. Sex rörelser efter en rutin som Niklas valt ut, gjorda utan redskap.
  * Pannan vilar mot golvet (eller en hopvikt handduk) så att nacken är rak. Tiderna är en uppskattning:
  * ungefär 10–12 lugna repetitioner per steg. Justera `sec` om det går för fort eller för sakta.
  */

@@ -170,7 +170,7 @@ describe('extrapass utanför A → B → C', () => {
     await completeAll(a.id!, {});
     await finishSession(a.id!, 2000);
     expect(await suggestNextDay()).toBe('B');
-    for (const extra of ['S', 'M', 'L', 'K'] as const) {
+    for (const extra of ['S', 'R', 'M', 'L', 'K'] as const) {
       const e = await startSession(extra, 3000);
       await completeAll(e.id!, {});
       await finishSession(e.id!, 4000);
@@ -183,9 +183,14 @@ describe('extrapass utanför A → B → C', () => {
     expect(await suggestNextDay()).toBe('C');
   });
 
-  it('axlar + core har sex övningar och avslutas med axelrörlighet, och rörlighet har ett flöde utan styrka', async () => {
+  it('axlar har tre övningar och avslutas med axelrörlighet, core har tre utan flöde, och rörlighet har ett flöde utan styrka', async () => {
+    const r = await startSession('R', 500);
+    expect(r.items.map((x) => x.slot)).toEqual(['plank', 'antirot', 'hang']);
+    expect(r.hiitSpec).toBeUndefined();
+    await completeAll(r.id!, {});
+    await finishSession(r.id!, 900);
     const s = await startSession('S', 1000);
-    expect(s.items).toHaveLength(6);
+    expect(s.items).toHaveLength(3);
     expect(s.hiitSpec?.kind).toBe('flow');
     expect(s.hiitSpec?.name).toBe('Axelrörlighet');
     expect(s.strength.every((e) => e.sets.length === 3)).toBe(true);
@@ -225,10 +230,13 @@ describe('extrapass utanför A → B → C', () => {
 
   it('axelövningar får egen progression, och tidshåll ger svårare variant på toppen', async () => {
     const s = await startSession('S', 1000);
-    await completeAll(s.id!, { erside: 2.5 }, { plank: [60, 60, 60] });
+    await completeAll(s.id!, { erside: 2.5 });
     const done = await finishSession(s.id!, 2000);
     expect(done.changes?.find((c) => c.exerciseId === 'erside')).toMatchObject({ reason: 'hold' });
-    expect(done.changes?.find((c) => c.exerciseId === 'plank')?.harder).toBe(true);
+    const r = await startSession('R', 3000);
+    await completeAll(r.id!, {}, { plank: [60, 60, 60] });
+    const doneR = await finishSession(r.id!, 4000);
+    expect(doneR.changes?.find((c) => c.exerciseId === 'plank')?.harder).toBe(true);
     const states = await loadStates();
     expect(states.erside?.weight).toBe(2.5);
   });
@@ -274,7 +282,7 @@ describe('export och import', () => {
   });
   it('extrapassen (M, S, L, K) följer med i en import', async () => {
     let t = 1000;
-    for (const id of ['A', 'M', 'S', 'L', 'K'] as const) {
+    for (const id of ['A', 'M', 'S', 'R', 'L', 'K'] as const) {
       const s = await startSession(id, t);
       await finishSession(s.id!, t + 500);
       t += 100000;
@@ -282,7 +290,7 @@ describe('export och import', () => {
     const exp = JSON.parse(JSON.stringify(await exportAll()));
     useDb(new AppDB('test-' + n++));
     await importAll(exp);
-    expect((await listDoneSessions()).map((s) => s.dayId).sort()).toEqual(['A', 'K', 'L', 'M', 'S']);
+    expect((await listDoneSessions()).map((s) => s.dayId).sort()).toEqual(['A', 'K', 'L', 'M', 'R', 'S']);
     await expect(importAll({ ...exp, sessions: [{ ...exp.sessions[0], dayId: 'X' }] })).rejects.toThrow();
   });
 });

@@ -28,7 +28,8 @@ testerna kontrollerar format, längd och att inga lyft över huvudet eller löpn
 
 ## Extrapass utanför A → B → C
 
-- **S, Axlar + core** (`src/data/extras.ts`): sex övningar i tre superset-par (axel/skulderblad + core), 3 set, ingen HIIT.
+- **S, Axlar** (`src/data/extras.ts`): tre axelövningar, 3 set, och därefter flödet Axelrörlighet (ca 20 min).
+- **R, Core**: tre coreövningar, 3 set (ca 16 min). S och R var tidigare ett pass med superset och delades för att bli kortare.
   Tidshåll (planka m.fl.) loggas i sekunder. Progression som i övriga pass, men ingen deload.
 - **M, Rörlighet**: tre guidade flöden (helkropp, höft och ben, axlar och rygg) som roterar. Timern byter steg med
   mjuk signal och visar instruktion per steg. Steg per sida körs vänster, sedan höger.
@@ -60,7 +61,7 @@ Samma fil ger förslag på uppvärmningsset för baslyft med skivstång och avg�
 Flödespassens timer har Föregående och Nästa (`flowJump` i `timerPlan.ts`, `TimerEngine.seek`). Signaler före
 målet räknas som spelade, så bara det som hör till det nya steget hörs.
 
-## Axelrörlighet i Axlar + core
+## Axelrörlighet i Axlar
 
 Passet S avslutas med flödet `SHOULDER_FLOWS` i `src/data/extras.ts`: sex rörelser på mage utan redskap, ca 5 min.
 Figurerna heter `pr…` i `src/data/poses.ts`. Tiderna per steg är uppskattningar och ändras med `sec`.

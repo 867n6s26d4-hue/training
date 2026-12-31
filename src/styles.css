@@ -409,8 +409,8 @@ p { margin: 0; }
 .d2-need-foot { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); font-weight: 500; }
 
 /* Passväljare: lika stora knappar, föreslaget pass i lime */
-.pk-list { display: flex; flex-direction: column; gap: 10px; }
-.pk-btn { appearance: none; cursor: pointer; display: flex; align-items: center; gap: 14px; width: 100%; height: 76px; padding: 0 18px 0 14px; border-radius: 24px; text-align: left; color: var(--text); background: linear-gradient(165deg, #15171a, #0b0c0e); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); font: inherit; }
+.pk-list { display: flex; flex-direction: column; gap: 8px; }
+.pk-btn { appearance: none; cursor: pointer; display: flex; align-items: center; gap: 14px; width: 100%; height: 68px; padding: 0 18px 0 14px; border-radius: 24px; text-align: left; color: var(--text); background: linear-gradient(165deg, #15171a, #0b0c0e); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); font: inherit; }
 .pk-btn:active { transform: scale(0.985); }
 .pk-badge { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface2)); }
 .pk-badge b { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; }

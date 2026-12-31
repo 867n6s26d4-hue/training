@@ -13,7 +13,7 @@ function addDays(ms: number, n: number): number {
 }
 
 /** Pass som räknas som träning respektive rörlighet för veckans streak */
-export const STREAK_TRAIN_IDS = ['A', 'B', 'C', 'S', 'L'];
+export const STREAK_TRAIN_IDS = ['A', 'B', 'C', 'S', 'R', 'L'];
 export const STREAK_MOBILITY_IDS = ['M'];
 /** Streaken hålls om veckan har minst så här många dagar med varje sort. Max ett pass av varje sort räknas per dag. */
 export const STREAK_TRAIN_GOAL = 3;

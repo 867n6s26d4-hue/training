@@ -53,6 +53,13 @@ export function ExtraIcon({ id }: { id: DayId }) {
         <path d="M2.5 12h19M5.5 7v10M8.5 9v6M15.5 9v6M18.5 7v10" />
       </svg>
     );
+  if (id === 'R')
+    return (
+      <svg {...common}>
+        <rect x="6" y="4" width="12" height="16" rx="4" />
+        <path d="M12 4v16M6 9.5h12M6 14.500h12" />
+      </svg>
+    );
   if (id === 'K')
     return (
       <svg {...common}>

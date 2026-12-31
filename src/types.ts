@@ -1,5 +1,5 @@
 /** A, B och C är rotationen. M (rörlighet) och S (axlar + core) är extrapass utanför den. */
-export type DayId = 'A' | 'B' | 'C' | 'M' | 'S' | 'L' | 'K';
+export type DayId = 'A' | 'B' | 'C' | 'M' | 'S' | 'R' | 'L' | 'K';
 export type ExerciseKind = 'barbell' | 'dumbbell' | 'bodyweight' | 'weighted-bodyweight';
 
 export interface ExerciseDef {
