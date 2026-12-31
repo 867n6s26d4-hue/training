@@ -7,7 +7,7 @@ import type { ExerciseDef, FlowStep, HiitSpec, SlotDef, StrengthItem } from '../
  * S, Axlar + core: stabilitet och styrka runt skuldrorna (rotatorkuff, bakre axel, skulderblad, serratus)
  * samt core. Urvalet följer det som återkommer i axel- och coreträning: utåtrotation, face pull, Y–T–W,
  * push-up plus, och McGills "big three" (sidoplanka, bird dog) plus dead bug och Pallof press. Inga lyft över
- * huvudet (låg takhöjd).
+ * huvudet (låg takhöjd). Passet avslutas med ett kort flöde för axelrörlighet på mage (SHOULDER_FLOWS).
  *
  * M, Rörlighet: yogainspirerade flöden och rörlighetsövningar för höfter, bröstrygg, axlar och vader.
  * Håll lugnt, andas jämnt och gå aldrig in i smärta. Tiderna är ett förslag, inte ett recept.
@@ -239,6 +239,22 @@ export const FLOWS: HiitSpec[] = [
     step('Sfinxen', 45, 'På mage, uppstödd på underarmarna, lyft bröstet och slappna av i ländryggen.'),
     step('Barnets position', 60, 'Knäna brett isär, pannan mot golvet och armarna långt fram.'),
     step('Slutvila', 60, 'Ligg på rygg och andas långsamt.'),
+  ]),
+];
+
+/**
+ * S, del 2: axelrörlighet på mage. Sex rörelser efter en rutin som Niklas valt ut, gjorda utan redskap.
+ * Pannan vilar mot golvet (eller en hopvikt handduk) så att nacken är rak. Tiderna är en uppskattning:
+ * ungefär 10–12 lugna repetitioner per steg. Justera `sec` om det går för fort eller för sakta.
+ */
+export const SHOULDER_FLOWS: HiitSpec[] = [
+  flow('Axelrörlighet', 'Sex rörelser på mage, pannan mot golvet. Små, lugna rörelser. Gå aldrig in i smärta.', [
+    step('Tumrotation på mage', 40, 'Armarna rakt ut åt sidorna, knutna händer. Vrid hela armen från axeln så att tummen pekar ner mot golvet och upp mot taket.'),
+    step('Simmaren', 45, 'Armarna sträckta framför huvudet. För dem i en vid båge ut åt sidorna och ner till ländryggen, handryggarna mot ryggen. Samma väg tillbaka, strax över golvet.'),
+    step('Y-rotation på mage', 40, 'Armarna snett framåt i ett brett Y, strax över golvet. Vrid armen från axeln så att handflatan vänds ner och upp.'),
+    step('Axelrotation med händerna still', 40, 'Armarna ut åt sidorna, handflatorna platt i golvet. Händerna flyttas inte. Rulla axlarna så att armbågsvecken vrids framåt och bakåt.'),
+    step('Nacke och rygg, växelvis', 45, 'Ena handen bakom huvudet, den andra bakom ländryggen, armbågarna lyfta. Byt plats på händerna genom att föra armarna ut åt sidorna och runt.'),
+    step('Armlyft i Y', 40, 'Armarna i Y med tummarna upp. Lyft händerna från golvet med skulderbladen, håll en sekund och sänk. Svanka inte.'),
   ]),
 ];
 

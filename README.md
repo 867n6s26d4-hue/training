@@ -59,3 +59,8 @@ Samma fil ger förslag på uppvärmningsset för baslyft med skivstång och avg�
 
 Flödespassens timer har Föregående och Nästa (`flowJump` i `timerPlan.ts`, `TimerEngine.seek`). Signaler före
 målet räknas som spelade, så bara det som hör till det nya steget hörs.
+
+## Axelrörlighet i Axlar + core
+
+Passet S avslutas med flödet `SHOULDER_FLOWS` i `src/data/extras.ts`: sex rörelser på mage utan redskap, ca 5 min.
+Figurerna heter `pr…` i `src/data/poses.ts`. Tiderna per steg är uppskattningar och ändras med `sec`.

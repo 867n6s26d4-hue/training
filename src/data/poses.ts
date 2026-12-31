@@ -26,6 +26,70 @@ const prop = (...p: Pt[]): PosePart => ({ k: 'prop', p });
 const band = (...p: Pt[]): PosePart => ({ k: 'band', p });
 
 export const POSES: Record<string, Pose> = {
+  prthumb: {
+    floor: false,
+    head: [24, 55],
+    parts: [
+      near([40, 51], [40, 20], [32, 17]),
+      near([40, 59], [40, 90], [32, 93]),
+      body([34, 55], [92, 55]),
+      near([92, 55], [152, 49]),
+      near([92, 55], [152, 61]),
+    ],
+  },
+  prswim: {
+    floor: false,
+    head: [24, 55],
+    parts: [
+      near([40, 51], [20, 32], [2, 16]),
+      near([40, 59], [20, 78], [2, 94]),
+      body([34, 55], [92, 55]),
+      near([92, 55], [152, 49]),
+      near([92, 55], [152, 61]),
+    ],
+  },
+  pry: {
+    floor: false,
+    head: [24, 55],
+    parts: [
+      near([40, 51], [16, 22], [8, 26]),
+      near([40, 59], [16, 88], [8, 84]),
+      body([34, 55], [92, 55]),
+      near([92, 55], [152, 49]),
+      near([92, 55], [152, 61]),
+    ],
+  },
+  prroll: {
+    floor: false,
+    head: [24, 55],
+    parts: [
+      near([40, 51], [36, 35], [40, 18]),
+      near([40, 59], [36, 75], [40, 92]),
+      body([34, 55], [92, 55]),
+      near([92, 55], [152, 49]),
+      near([92, 55], [152, 61]),
+    ],
+  },
+  prswitch: {
+    floor: false,
+    head: [24, 55],
+    parts: [
+      near([40, 51], [28, 36], [20, 48]),
+      near([40, 59], [60, 78], [78, 59]),
+      body([34, 55], [92, 55]),
+      near([92, 55], [152, 49]),
+      near([92, 55], [152, 61]),
+    ],
+  },
+  prlift: {
+    head: [42, 88],
+    parts: [
+      near([54, 90], [16, 95]),
+      body([52, 90], [112, 90]),
+      near([112, 90], [164, 94]),
+    ],
+  },
+
   child: {
     head: [112, 90],
     parts: [
@@ -267,6 +331,12 @@ export const POSES: Record<string, Pose> = {
 
 /** Vilken pose som hör till vilket steg (efter stegets namn) */
 export const POSE_BY_STEP: Record<string, string> = {
+  'Tumrotation på mage': 'prthumb',
+  Simmaren: 'prswim',
+  'Y-rotation på mage': 'pry',
+  'Axelrotation med händerna still': 'prroll',
+  'Nacke och rygg, växelvis': 'prswitch',
+  'Armlyft i Y': 'prlift',
   'Barnets position': 'child',
   'Katt–ko': 'catcow',
   'Nedåtvänd hund': 'dog',
@@ -305,6 +375,31 @@ export interface Motion {
 }
 
 export const MOTION: Record<string, Motion> = {
+  // Axelrörlighet på mage. Tummen är sista punkten på armen.
+  prthumb: {
+    dur: 3,
+    parts: { 0: [[40, 51], [40, 20], [48, 17]], 1: [[40, 59], [40, 90], [48, 93]] },
+  },
+  prswim: {
+    dur: 6,
+    parts: { 0: [[40, 51], [64, 30], [82, 50]], 1: [[40, 59], [64, 80], [82, 60]] },
+  },
+  pry: {
+    dur: 3,
+    parts: { 0: [[40, 51], [16, 22], [21, 14]], 1: [[40, 59], [16, 88], [21, 96]] },
+  },
+  prroll: {
+    dur: 3,
+    parts: { 0: [[40, 51], [46, 35], [40, 18]], 1: [[40, 59], [46, 75], [40, 92]] },
+  },
+  prswitch: {
+    dur: 6,
+    parts: { 0: [[40, 51], [60, 32], [78, 51]], 1: [[40, 59], [30, 78], [22, 64]] },
+  },
+  prlift: {
+    dur: 3,
+    parts: { 0: [[54, 90], [18, 74]] },
+  },
   child: {
     head: [112, 94],
     parts: { 1: [[56, 78], [80, 74], [100, 86]], 2: [[100, 88], [146, 95]], 3: [[100, 90], [152, 96]] },

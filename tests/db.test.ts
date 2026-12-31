@@ -183,10 +183,11 @@ describe('extrapass utanför A → B → C', () => {
     expect(await suggestNextDay()).toBe('C');
   });
 
-  it('axlar + core har sex övningar utan HIIT, och rörlighet har ett flöde utan styrka', async () => {
+  it('axlar + core har sex övningar och avslutas med axelrörlighet, och rörlighet har ett flöde utan styrka', async () => {
     const s = await startSession('S', 1000);
     expect(s.items).toHaveLength(6);
-    expect(s.hiitSpec).toBeUndefined();
+    expect(s.hiitSpec?.kind).toBe('flow');
+    expect(s.hiitSpec?.name).toBe('Axelrörlighet');
     expect(s.strength.every((e) => e.sets.length === 3)).toBe(true);
     expect(swapHiit(s)).toBe(s);
     await completeAll(s.id!, {});

@@ -151,7 +151,7 @@ export function swapAccessory(session: Session, idx: number, states: States, las
 export function swapHiit(session: Session): Session {
   if (session.hiit) return session;
   const pool = hiitPool(session.dayId);
-  if (!pool.length) return session;
+  if (pool.length < 2) return session;
   const hiitVariant = (session.hiitVariant + 1) % pool.length;
   return { ...session, hiitVariant, hiitSpec: pool[hiitVariant] };
 }

@@ -394,7 +394,7 @@ describe('förhandsvisning', () => {
 
 import { nextSet, restAfterSet, supersetPairs } from '../src/logic/superset';
 import { ALL_DAYS, EXTRA_DAYS } from '../src/data/program';
-import { CORE_FLOWS, FLOWS } from '../src/data/extras';
+import { CORE_FLOWS, FLOWS, SHOULDER_FLOWS } from '../src/data/extras';
 import { MOTION, POSES } from '../src/data/poses';
 import { buildFlowPlan, expandFlow, flowSeconds } from '../src/logic/timerPlan';
 
@@ -448,12 +448,28 @@ describe('superset', () => {
 
 describe('extrapass: axlar + core', () => {
   const S = EXTRA_DAYS.find((d) => d.id === 'S')!;
-  it('har sex slots i tre par, ingen HIIT, och övningar som finns', () => {
+  it('har sex slots i tre par, avslutas med axelrörlighet, och övningar som finns', () => {
     expect(S.slots).toHaveLength(6);
-    expect(S.finisher).toBe('none');
+    expect(S.finisher).toBe('flow');
     expect(S.extra).toBe(true);
     for (const slot of S.slots) for (const o of slot.options) expect(EXERCISES[o.exerciseId], o.exerciseId).toBeDefined();
-    expect(hiitPool('S')).toEqual([]);
+    expect(hiitPool('S')).toBe(SHOULDER_FLOWS);
+  });
+  it('axelrörligheten har sex steg med instruktion och bild, utan redskap, och tar 4–6 min', () => {
+    const f = SHOULDER_FLOWS[0];
+    if (f.kind !== 'flow') throw new Error('fel typ');
+    expect(f.steps).toHaveLength(6);
+    for (const st of f.steps) {
+      expect(st.cue.length, st.name).toBeGreaterThan(30);
+      expect(st.cue.toLowerCase(), st.name).not.toMatch(/bok|böcker/);
+      const pose = POSES[st.pose ?? ''];
+      expect(pose, `bild saknas för ${st.name}`).toBeTruthy();
+      // Rörelsens slutläge måste ha lika många punkter som grundposen, annars hackar animationen
+      for (const [i, pts] of Object.entries(MOTION[st.pose!]?.parts ?? {})) expect(pts.length, st.name).toBe(pose.parts[Number(i)].p.length);
+    }
+    const min = flowSeconds(f.steps) / 60;
+    expect(min).toBeGreaterThanOrEqual(4);
+    expect(min).toBeLessThanOrEqual(6);
   });
   it('tidshåll anges i sekunder och inga övningar kräver lyft över huvudet', () => {
     expect(targetText(3, 30, 60, undefined, 'sek')).toBe('3 × 30–60 s');
@@ -691,7 +707,7 @@ describe('coachröst', () => {
   });
   it('alla klipp som flödesplanerna ber om finns i manifestet', () => {
     const have = new Set(voiceManifest().map((c) => c.id));
-    for (const spec of [...FLOWS, ...CORE_FLOWS]) {
+    for (const spec of [...FLOWS, ...CORE_FLOWS, ...SHOULDER_FLOWS]) {
       if (spec.kind !== 'flow') continue;
       const p = buildFlowPlan(spec.steps);
       for (const e of p.events) for (const id of e.say ?? []) expect(have.has(id), `${spec.name}: ${id}`).toBe(true);

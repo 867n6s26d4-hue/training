@@ -228,5 +228,35 @@
   "id": "set-3-3",
   "text": "Set tre av tre.",
   "lang": "sv"
+ },
+ {
+  "id": "n-tumrotation-pa-mage",
+  "text": "Tumrotation på mage.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-simmaren",
+  "text": "Simmaren.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-y-rotation-pa-mage",
+  "text": "Y-rotation på mage.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-axelrotation-med-handerna-still",
+  "text": "Axelrotation med händerna still.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-nacke-och-rygg-vaxelvis",
+  "text": "Nacke och rygg, växelvis.",
+  "lang": "sv"
+ },
+ {
+  "id": "n-armlyft-i-y",
+  "text": "Armlyft i Y.",
+  "lang": "sv"
  }
 ]
